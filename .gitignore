@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datasets are downloaded by ml/download_data.py (licence unclear; not redistributed)
+ml/datasets/*.csv
+
+# Local env / runtime data
+.env
+backend/data/*.db
+test-results/
+playwright-report/
+backend/.cache/

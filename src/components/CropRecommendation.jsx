@@ -1,317 +1,322 @@
-import React, { useState, useMemo } from 'react';
-import { Award, FlaskConical, CloudSun, TrendingUp, MapPin, ListOrdered } from 'lucide-react';
-import { CROPS_DATA, SOIL_TYPES } from '../data/agriData';
-import { TRANSLATIONS } from '../utils/translations';
-import { speakText } from '../utils/speech';
-import confetti from 'canvas-confetti';
-import { Bar } from 'react-chartjs-2';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend
-} from 'chart.js';
-import { PageHeader, ListenButton, CropMark, rangeFill, chartOptions, CHART_COLORS } from './ui';
-import cropPhoto from '../assets/photos/maize-rows.jpg';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Compass, Volume2, VolumeX, Mic, Download, Save, History, Sparkles, AlertTriangle, RefreshCw, Loader2, Pencil, MapPin, FlaskConical } from 'lucide-react';
+import { speakText, stopSpeech, startListening } from '../utils/speech';
+import { getCropT, reasonText, cropName } from '../utils/cropTranslations';
+import { validateForm, buildPayload, initialForm, SAMPLE_FARM, SOIL_TYPES as SOIL_IDS } from '../utils/cropValidation';
+import { getHealth, recommendCrops, saveRecommendation } from '../services/cropApi';
+import { getClimate, getForecast } from '../services/weatherApi';
+import CropInputForm from './crop/CropInputForm';
+import EnvironmentPanel from './crop/EnvironmentPanel';
+import CropResultCard from './crop/CropResultCard';
+import CropComparison from './crop/CropComparison';
+import CropHistory from './crop/CropHistory';
+import { ReasonList } from './crop/CropExplanation';
+import { PageHeader } from './ui';
+import './crop/crop.css';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+const VOICE_INTENT = /(పంట|crop|which|फसल|ఏ|grow|cultivate|సాగు)/i;
 
-function SliderField({ label, value, unit, min, max, step = 1, onChange, status }) {
-  return (
-    <div className="field">
-      <div className="field-row">
-        <span className="form-label">{label}</span>
-        <span className="field-value" style={status ? { color: status.color } : undefined}>
-          {value}{unit ? ` ${unit}` : ''}{status ? ` · ${status.text}` : ''}
-        </span>
-      </div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={onChange} style={rangeFill(value, min, max)} aria-label={label} />
-      <div className="range-scale"><span>{min}</span><span>{max}</span></div>
-    </div>
-  );
+function buildSpeech(result, ct, lang) {
+  const parts = [ct.speech.intro];
+  if (!result.recommendations.length) {
+    parts.push(ct.speech.none);
+  } else {
+    result.recommendations.forEach((r, i) => {
+      parts.push(ct.speech.top(i + 1, cropName(r.name, lang), Math.round(r.final_score)));
+      if (r.reasons[0]) parts.push(`${ct.speech.reason} ${reasonText(r.reasons[0], lang)}`);
+      if (i === 0 && r.risks[0]) parts.push(`${ct.speech.risk} ${reasonText(r.risks[0], lang)}`);
+    });
+  }
+  parts.push(ct.speech.outro);
+  return parts.join(' ');
+}
+
+function buildTextSummary(result, ct, lang, form) {
+  const L = [];
+  L.push(`AgriSmart — ${ct.title}`, `${new Date(result.timestamp).toLocaleString()} · ID ${result.recommendation_id}`);
+  L.push(`${form.village || ''} ${form.district || ''} ${form.state} · ${form.farmArea} ${form.areaUnit} · ${ct.opt.soil[form.soilType]} · ${ct.seasons[form.season]}`);
+  L.push(`${ct.r.method[result.method]} · ${ct.r.certainty}: ${ct.r.level[result.certainty]} · model ${result.model_version || '—'}`, '');
+  if (!result.recommendations.length) L.push(ct.r.insufficient);
+  result.recommendations.forEach((r) => {
+    L.push(`#${r.rank} ${cropName(r.name, lang)} — ${ct.r.score} ${r.final_score}/100 (${ct.r.status[r.status]})`);
+    r.reasons.slice(0, 3).forEach((x) => L.push(`   + ${reasonText(x, lang)}`));
+    r.risks.slice(0, 3).forEach((x) => L.push(`   ! ${reasonText(x, lang)}`));
+  });
+  L.push('', `${ct.r.warnings}:`); result.warnings.forEach((w) => L.push(` - ${reasonText(w, lang)}`));
+  L.push('', `${ct.r.nextSteps}:`); result.next_steps.forEach((s) => L.push(` - ${reasonText(s, lang)}`));
+  L.push('', `${ct.r.sources}:`); result.data_sources.forEach((s) => L.push(` - ${s}`));
+  L.push('', ct.r.scoreNote, ct.r.disclaimer);
+  return L.join('\n');
 }
 
 export default function CropRecommendation({ farmProfile, currentLang }) {
-  const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  const lang = currentLang || 'en';
+  const ct = useMemo(() => getCropT(lang), [lang]);
+  const [form, setForm] = useState(() => initialForm(farmProfile));
+  const [mode, setModeState] = useState('basic');
+  const [errors, setErrors] = useState({});
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const [health, setHealth] = useState(null);
+  const [climate, setClimate] = useState({ loading: false, data: null, error: null });
+  const [forecast, setForecast] = useState({ data: null });
+  const [compareIds, setCompareIds] = useState([]);
+  const [selectedCrop, setSelectedCrop] = useState(null);
+  const [saveState, setSaveState] = useState({ status: 'idle', error: '' });
+  const [showHistory, setShowHistory] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState('');
+  const [isSample, setIsSample] = useState(false);
+  const resultsRef = useRef(null);
+  const formRef = useRef(null);
 
-  // Local soil parameters initialized from farm profile defaults
-  const [npk, setNpk] = useState(farmProfile.npk || { n: 110, p: 55, k: 45, ph: 6.8 });
-  const [rainfall, setRainfall] = useState(750);
-  const [temperature, setTemperature] = useState(26);
-  const [, setIsSpeakingState] = useState(false);
+  // Any edit by the farmer means the inputs are no longer the labelled sample.
+  const setField = useCallback((k, v) => { setIsSample(false); setForm((f) => ({ ...f, [k]: v })); }, []);
 
-  // Recommendation Scoring Engine
-  const recommendedCrops = useMemo(() => {
-    return CROPS_DATA.map(crop => {
-      let score = 100;
+  // Keep in step with the shared farm profile bar (soil, area, season).
+  useEffect(() => {
+    setForm((f) => ({
+      ...f,
+      soilType: SOIL_IDS.includes(farmProfile.soilType) ? farmProfile.soilType : f.soilType,
+      farmArea: farmProfile.landAcres ?? f.farmArea,
+      season: (farmProfile.season || f.season).toLowerCase(),
+    }));
+  }, [farmProfile.soilType, farmProfile.landAcres, farmProfile.season]);
 
-      // NPK match (weight 35%)
-      const nDiff = Math.abs(crop.npkNeeded.n - npk.n);
-      const pDiff = Math.abs(crop.npkNeeded.p - npk.p);
-      const kDiff = Math.abs(crop.npkNeeded.k - npk.k);
-      const npkPenalty = (nDiff * 0.15 + pDiff * 0.2 + kDiff * 0.15);
-      score -= Math.min(30, npkPenalty);
+  useEffect(() => { getHealth().then(setHealth).catch(() => setHealth({ status: 'down' })); }, []);
+  useEffect(() => () => stopSpeech(), []);
 
-      // pH match (weight 15%)
-      if (npk.ph < crop.phRange[0] || npk.ph > crop.phRange[1]) {
-        score -= 15;
-      }
-
-      // Soil type match (weight 20%)
-      if (!crop.preferredSoils.includes(farmProfile.soilType)) {
-        score -= 15;
-      }
-
-      // Temperature match (weight 15%)
-      if (temperature < crop.idealTemp[0] || temperature > crop.idealTemp[1]) {
-        score -= 15;
-      }
-
-      // Season match (weight 15%)
-      if (crop.season.includes(farmProfile.season)) {
-        score += 5;
-      } else {
-        score -= 15;
-      }
-
-      const matchPct = Math.max(45, Math.min(99, Math.round(score)));
-
-      // Calculate economic metrics for farmer's land area
-      const totalYieldQtl = crop.avgYieldPerAcre * farmProfile.landAcres;
-      const totalRevenue = totalYieldQtl * crop.marketPricePerQtl;
-      const totalCost = crop.inputCostPerAcre * farmProfile.landAcres;
-      const netProfit = totalRevenue - totalCost;
-
-      return {
-        ...crop,
-        matchPct,
-        totalYieldQtl,
-        totalRevenue,
-        totalCost,
-        netProfit,
-        profitPerAcre: netProfit / farmProfile.landAcres
-      };
-    }).sort((a, b) => b.matchPct - a.matchPct);
-  }, [npk, rainfall, temperature, farmProfile]);
-
-  const topCrop = recommendedCrops[0];
-
-  const handleListenSpeech = () => {
-    setIsSpeakingState(true);
-    const summary = `Based on your soil and climate data, our top AI recommendation is ${topCrop.name} with a ${topCrop.matchPct}% match score. Expected net profit for your ${farmProfile.landAcres} acres is ₹${topCrop.netProfit.toLocaleString()}.`;
-    speakText(summary, currentLang);
-    confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 }, colors: ['#174D35', '#367A50', '#E69A38', '#E8E1D3'] });
+  const setMode = (m) => {
+    // NPK scales differ between modes (dataset scale vs kg/ha): never carry them over.
+    setForm((f) => ({ ...f, nitrogen: '', phosphorus: '', potassium: '', soilCardConfirmed: false }));
+    setErrors({});
+    setIsSample(false);
+    setModeState(m);
   };
 
-  // Chart data setup
-  const chartData = {
-    labels: recommendedCrops.slice(0, 5).map(c => c.name),
-    datasets: [
-      {
-        label: 'Net profit per acre',
-        data: recommendedCrops.slice(0, 5).map(c => c.profitPerAcre),
-        backgroundColor: CHART_COLORS.green,
-        borderRadius: 6,
-        maxBarThickness: 34
-      },
-      {
-        label: 'Input cost per acre',
-        data: recommendedCrops.slice(0, 5).map(c => c.inputCostPerAcre),
-        backgroundColor: CHART_COLORS.beige,
-        borderRadius: 6,
-        maxBarThickness: 34
-      }
-    ]
+  const lat = form.latitude; const lon = form.longitude; const season = form.season;
+  const loadClimate = useCallback(async () => {
+    if (lat === '' || lon === '' || form.manualClimate) return;
+    setClimate({ loading: true, data: null, error: null });
+    try {
+      const [c, fc] = await Promise.allSettled([getClimate(lat, lon, season), getForecast(lat, lon)]);
+      setClimate({ loading: false, data: c.status === 'fulfilled' ? c.value : null, error: c.status === 'rejected' ? c.reason.message : null });
+      setForecast({ data: fc.status === 'fulfilled' ? fc.value : null });
+    } catch (e) {
+      setClimate({ loading: false, data: null, error: e.message });
+    }
+  }, [lat, lon, season, form.manualClimate]);
+  useEffect(() => {
+    const t = setTimeout(loadClimate, 600);
+    return () => clearTimeout(t);
+  }, [loadClimate]);
+
+  const runRecommendation = async (f, m) => {
+    const errs = validateForm(f, m);
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      setApiError({ message: ct.err.fixErrors });
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    setLoading(true); setApiError(null); setSaveState({ status: 'idle', error: '' }); setSelectedCrop(null); setCompareIds([]);
+    try {
+      const r = await recommendCrops(buildPayload(f, m));
+      setResult(r);
+      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    } catch (e) {
+      setApiError({ message: e.message, details: e.details, code: e.code });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const soilName = SOIL_TYPES.find(s => s.id === farmProfile.soilType)?.name || farmProfile.soilType;
-  const phStatus = npk.ph < 6
-    ? { text: 'Acidic', color: 'var(--orange-700)' }
-    : npk.ph > 7.5
-      ? { text: 'Alkaline', color: 'var(--orange-700)' }
-      : { text: 'Optimal', color: 'var(--green)' };
+  const submit = () => runRecommendation(form, mode);
 
-  const matchTone = (pct) => (pct >= 80 ? 'badge-success' : pct >= 65 ? 'badge-warning' : 'badge-danger');
+  // Fills one labelled example farm and runs the real model + rules on it.
+  const trySample = () => {
+    const f = { ...form, ...SAMPLE_FARM.fields };
+    setModeState(SAMPLE_FARM.mode);
+    setForm(f);
+    setIsSample(true);
+    runRecommendation(f, SAMPLE_FARM.mode);
+  };
+
+  const listen = () => {
+    if (speaking) { stopSpeech(); setSpeaking(false); return; }
+    if (!result) return;
+    if (!('speechSynthesis' in window)) { setVoiceMsg(ct.voice.unsupported); return; }
+    const voices = window.speechSynthesis.getVoices();
+    const hasVoice = voices.some((v) => v.lang?.toLowerCase().startsWith(lang));
+    setVoiceMsg(voices.length && !hasVoice ? ct.voice.noVoice : '');
+    const u = speakText(buildSpeech(result, ct, lang), lang);
+    if (u) { setSpeaking(true); u.onend = () => setSpeaking(false); u.onerror = () => setSpeaking(false); }
+  };
+
+  const askByVoice = () => {
+    setVoiceMsg(ct.actions.listening);
+    startListening((transcript) => {
+      setVoiceMsg(`“${transcript}”`);
+      if (VOICE_INTENT.test(transcript)) submit();
+      else setVoiceMsg(`“${transcript}” — ${ct.voice.notUnderstood}`);
+    }, (err) => setVoiceMsg(`${err}`), lang);
+  };
+
+  const download = () => {
+    const blob = new Blob([buildTextSummary(result, ct, lang, form)], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `agrismart-recommendation-${result.recommendation_id.slice(0, 8)}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const save = async () => {
+    setSaveState({ status: 'saving', error: '' });
+    try { await saveRecommendation(result.recommendation_id, selectedCrop); setSaveState({ status: 'saved', error: '' }); }
+    catch (e) { setSaveState({ status: 'error', error: e.message }); }
+  };
+
+  const toggleCompare = (id) => setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 4 ? ids : [...ids, id]));
+  const allShown = result ? [...result.recommendations, ...result.alternatives, ...result.rule_only_alternatives] : [];
+  const compared = allShown.filter((c) => compareIds.includes(c.crop_id));
+  const backendDown = health?.status === 'down';
+
+  const card = (c, i, highlight = false) => (
+    <CropResultCard key={c.crop_id} ct={ct} lang={lang} crop={c} highlight={highlight}
+                    compared={compareIds.includes(c.crop_id)} onToggleCompare={() => toggleCompare(c.crop_id)}
+                    onSelect={() => setSelectedCrop(selectedCrop === c.crop_id ? null : c.crop_id)} selected={selectedCrop === c.crop_id}
+                    farmArea={form.farmArea} areaUnit={form.areaUnit} />
+  );
 
   return (
-    <div className="page">
+    <div className="page crop-page">
       <PageHeader
-        eyebrow="Crop recommendation"
-        title="What should you grow this season?"
-        description="Adjust your soil test and climate values. Crops are ranked instantly by soil, season, temperature and expected profit."
-        actions={<ListenButton onClick={handleListenSpeech} label={t.voice.listen} />}
+        eyebrow="Crop Recommendation"
+        title={ct.title}
+        description={ct.subtitle}
+        actions={
+          <>
+            <button type="button" className="btn btn-secondary crop-touch" onClick={trySample} disabled={loading || backendDown}>
+              <FlaskConical size={17} /> {ct.actions.sample}
+            </button>
+            <button type="button" className="btn btn-outline crop-touch" onClick={askByVoice}><Mic size={17} /> {ct.actions.ask}</button>
+          </>
+        }
       />
+      {backendDown && <p className="crop-error crop-banner-msg" role="alert"><AlertTriangle size={16} /> {ct.backendDown}</p>}
+      {health?.model_loaded === false && <p className="crop-warn crop-banner-msg" role="status"><AlertTriangle size={16} /> {ct.backendModelDown}</p>}
+      {isSample && <p className="crop-warn crop-banner-msg" role="status" data-testid="sample-note"><FlaskConical size={16} /> {ct.sampleNote}</p>}
+      {voiceMsg && <p className="crop-hint crop-banner-msg" role="status">{voiceMsg}</p>}
 
-      <div className="split">
-        {/* Soil & Weather Input Controls */}
-        <aside className="card sticky-col">
-          <div className="card-head">
-            <h3>Your field conditions</h3>
+      <div className="crop-layout">
+        {/* Inputs column */}
+        <div className="glass-card crop-inputs" ref={formRef}>
+          {/* SECTION 1 — FARM PROFILE */}
+          <div className="crop-section crop-profile">
+            <h3 className="crop-h3"><MapPin size={18} /> {ct.sections.profile}</h3>
+            <p className="crop-hint">
+              {[form.village, form.district, form.state].filter(Boolean).join(', ') || '—'} · {form.farmArea || '—'} {ct.f[form.areaUnit]} ·{' '}
+              {ct.opt.soil[form.soilType]} · {ct.seasons[form.season]} · {ct.f.water}: {ct.opt.water[form.waterAvailability]}
+            </p>
           </div>
+          <CropInputForm ct={ct} form={form} setField={setField} errors={errors} mode={mode} setMode={setMode} disabled={loading} />
+          <EnvironmentPanel ct={ct} form={form} setField={setField} errors={errors} climate={climate} forecast={forecast} onRetry={loadClimate} />
 
-          <div className="card-body">
-            <div className="panel-sunken" style={{ padding: '12px 14px', marginBottom: 22, fontSize: '0.82rem' }}>
-              <div className="row" style={{ gap: 6, color: 'var(--muted)', marginBottom: 4 }}>
-                <MapPin size={13} /> From your farm profile
-              </div>
-              <div style={{ color: 'var(--ink)', fontWeight: 600 }}>
-                {soilName} · {farmProfile.season} · {farmProfile.landAcres} acres
-              </div>
+          {/* SECTION 4 — ACTION */}
+          <button type="button" className="btn btn-primary crop-find" onClick={submit} disabled={loading || backendDown}>
+            {loading ? <><Loader2 size={20} className="crop-spin" /> {ct.actions.finding}</> : <><Sparkles size={20} /> {ct.actions.find}</>}
+          </button>
+          {apiError && (
+            <div className="crop-error" role="alert">
+              <AlertTriangle size={16} /> {apiError.message}
+              {apiError.details?.length > 0 && <ul>{apiError.details.map((d, i) => <li key={i}>{d.field}: {d.message}</li>)}</ul>}
+              {!loading && apiError.code && (
+                <button type="button" className="btn btn-secondary crop-touch" onClick={submit}><RefreshCw size={16} /> {ct.actions.retry}</button>
+              )}
             </div>
+          )}
+        </div>
 
-            <div className="fieldset">
-              <div className="fieldset-title"><FlaskConical size={13} /> Soil information</div>
-              <SliderField label="Nitrogen (N)" value={npk.n} unit="kg/ha" min={10} max={200}
-                onChange={(e) => setNpk({ ...npk, n: parseInt(e.target.value) })} />
-              <SliderField label="Phosphorus (P)" value={npk.p} unit="kg/ha" min={10} max={150}
-                onChange={(e) => setNpk({ ...npk, p: parseInt(e.target.value) })} />
-              <SliderField label="Potassium (K)" value={npk.k} unit="kg/ha" min={10} max={150}
-                onChange={(e) => setNpk({ ...npk, k: parseInt(e.target.value) })} />
-              <SliderField label="Soil pH" value={npk.ph} min={4.5} max={9.0} step={0.1} status={phStatus}
-                onChange={(e) => setNpk({ ...npk, ph: parseFloat(e.target.value) })} />
+        {/* Results column */}
+        <div className="crop-results" ref={resultsRef} aria-live="polite">
+          {showHistory && <CropHistory ct={ct} onClose={() => setShowHistory(false)} />}
+          {!result && !loading && (
+            <div className="glass-card crop-empty">
+              <div className="icon-tile" style={{ width: 52, height: 52 }}><Compass size={26} /></div>
+              <p>{ct.r.empty}</p>
+              <button type="button" className="btn btn-secondary crop-touch" onClick={() => setShowHistory(true)}><History size={16} /> {ct.actions.history}</button>
             </div>
+          )}
+          {loading && <div className="glass-card crop-empty" role="status"><Loader2 size={32} className="crop-spin" /><p>{ct.actions.finding}</p></div>}
 
-            <div className="fieldset">
-              <div className="fieldset-title"><CloudSun size={13} /> Weather information</div>
-              <SliderField label="Annual rainfall" value={rainfall} unit="mm" min={300} max={2000} step={50}
-                onChange={(e) => setRainfall(parseInt(e.target.value))} />
-              <SliderField label="Average temperature" value={`${temperature}`} unit="°C" min={10} max={45}
-                onChange={(e) => setTemperature(parseInt(e.target.value))} />
-            </div>
-          </div>
-        </aside>
-
-        {/* Results Column */}
-        <div className="stack">
-          {/* Top Recommendation */}
-          {topCrop && (
-            <section className="card" style={{ overflow: 'hidden' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 200px) minmax(0, 1fr)' }} className="top-pick">
-                <div className="hide-sm" style={{ position: 'relative', background: 'var(--forest)' }}>
-                  <img src={cropPhoto} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          {result && !loading && (
+            <>
+              <div className="glass-panel crop-result-head">
+                <div>
+                  <h3 className="crop-h3">{ct.sections.results}</h3>
+                  <span className="badge badge-info">{ct.r.method[result.method]}</span>{' '}
+                  <span className={`badge ${result.certainty === 'medium' ? 'badge-warning' : 'badge-danger'}`}>{ct.r.certainty}: {ct.r.level[result.certainty]}</span>
                 </div>
-                <div style={{ padding: '22px 24px' }}>
-                  <div className="row-between wrap" style={{ alignItems: 'flex-start' }}>
-                    <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
-                      <CropMark name={topCrop.name} size="lg" />
-                      <div>
-                        <span className="badge badge-success"><Award size={13} /> Best match for your farm</span>
-                        <h2 style={{ fontSize: '1.45rem', marginTop: 8, letterSpacing: '-0.02em' }}>{topCrop.name}</h2>
-                        <div className="muted" style={{ fontSize: '0.88rem' }}>{topCrop.hindiName} · {topCrop.category} · {topCrop.durationDays} days</div>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div className="stat-hero text-green">{topCrop.matchPct}%</div>
-                      <div className="stat-label">Suitability</div>
-                    </div>
-                  </div>
-                  <p className="ink-2" style={{ fontSize: '0.9rem', marginTop: 14, maxWidth: 560 }}>{topCrop.description}</p>
+                <div className="crop-toolbar">
+                  <button type="button" className="btn btn-accent crop-touch" onClick={listen}>{speaking ? <VolumeX size={16} /> : <Volume2 size={16} />} {speaking ? ct.actions.stop : ct.actions.listen}</button>
+                  <button type="button" className="btn btn-secondary crop-touch" onClick={save} disabled={saveState.status === 'saving' || saveState.status === 'saved'}>
+                    <Save size={16} /> {saveState.status === 'saved' ? ct.actions.saved : ct.actions.save}
+                  </button>
+                  <button type="button" className="btn btn-secondary crop-touch" onClick={() => setShowHistory(true)}><History size={16} /> {ct.actions.history}</button>
+                  <button type="button" className="btn btn-secondary crop-touch" onClick={download}><Download size={16} /> {ct.actions.download}</button>
+                  <button type="button" className="btn btn-secondary crop-touch" onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth' })}><Pencil size={16} /> {ct.actions.edit}</button>
+                  <button type="button" className="btn btn-secondary crop-touch" onClick={submit}><RefreshCw size={16} /> {ct.actions.recalc}</button>
                 </div>
+                {saveState.error && <p className="crop-error" role="alert">{saveState.error}</p>}
               </div>
 
-              <div className="metric-row">
-                <div>
-                  <div className="stat-label">{t.common.yield}</div>
-                  <div className="stat-value" style={{ fontSize: '1.2rem' }}>{topCrop.totalYieldQtl} <small>qtl</small></div>
-                  <div className="stat-sub">{topCrop.avgYieldPerAcre} qtl per acre</div>
-                </div>
-                <div>
-                  <div className="stat-label">{t.common.price}</div>
-                  <div className="stat-value" style={{ fontSize: '1.2rem' }}>₹{topCrop.marketPricePerQtl.toLocaleString()} <small>/qtl</small></div>
-                  <div className="stat-sub">Current mandi average</div>
-                </div>
-                <div>
-                  <div className="stat-label">{t.common.roi}</div>
-                  <div className="stat-value text-green" style={{ fontSize: '1.2rem' }}>₹{topCrop.netProfit.toLocaleString()}</div>
-                  <div className="stat-sub">For {farmProfile.landAcres} acres</div>
-                </div>
-                <div>
-                  <div className="stat-label">Water need</div>
-                  <div className="stat-value" style={{ fontSize: '1.05rem' }}>{topCrop.waterRequirement.split(' (')[0]}</div>
-                  <div className="stat-sub">{(topCrop.waterRequirement.match(/\((.*)\)/) || [])[1] || ''}</div>
-                </div>
+              {result.warnings.length > 0 && (
+                <div className="glass-card crop-block"><h4 className="crop-h4">{ct.r.warnings}</h4><ReasonList items={result.warnings} lang={lang} /></div>
+              )}
+
+              {result.status === 'insufficient_suitability' && (
+                <div className="glass-card crop-block crop-insufficient"><h4 className="crop-h4"><AlertTriangle size={18} /> {ct.r.insufficient}</h4></div>
+              )}
+
+              <div className="crop-cards">{result.recommendations.map((c, i) => card(c, i, i === 0))}</div>
+
+              {compared.length > 0 && <div className="glass-panel crop-block"><CropComparison ct={ct} lang={lang} crops={compared} /></div>}
+              {compared.length === 1 && <p className="crop-hint">{ct.cmp.selectHint}</p>}
+
+              <div className="glass-card crop-block">
+                <h4 className="crop-h4">{ct.r.nextSteps}</h4>
+                <ul className="crop-reasons">{result.next_steps.map((s) => <li key={s.code}>→ {reasonText(s, lang)}</li>)}</ul>
               </div>
 
-              {topCrop.companionCrops && (
-                <div className="card-foot">
-                  Good companions: <strong style={{ color: 'var(--ink-2)' }}>{topCrop.companionCrops.join(', ')}</strong>
+              {result.alternatives.length > 0 && (
+                <details className="crop-details glass-card crop-block"><summary>{ct.r.alternatives} ({result.alternatives.length})</summary>
+                  <div className="crop-cards">{result.alternatives.map((c, i) => card(c, i))}</div></details>
+              )}
+              {result.rule_only_alternatives.length > 0 && (
+                <details className="crop-details glass-card crop-block"><summary>{ct.r.ruleOnly} ({result.rule_only_alternatives.length})</summary>
+                  <div className="crop-cards">{result.rule_only_alternatives.map((c, i) => card(c, i))}</div></details>
+              )}
+              {result.ml_suggested_but_unsuitable.length > 0 && (
+                <div className="glass-card crop-block"><h4 className="crop-h4">{ct.r.mlRejected}</h4>
+                  {result.ml_suggested_but_unsuitable.map((x) => (
+                    <div key={x.crop_id}><strong>{cropName(x.name, lang)}</strong> ({ct.r.mlProb} {(x.ml_probability * 100).toFixed(0)}%)
+                      <ReasonList items={x.reasons} lang={lang} /></div>
+                  ))}
                 </div>
               )}
-            </section>
+              <details className="crop-details glass-card crop-block"><summary>{ct.r.unsuitable} ({result.unsuitable.length})</summary>
+                {result.unsuitable.map((x) => (
+                  <div key={x.crop_id} className="crop-compat-row"><strong>{cropName(x.name, lang)}</strong><ReasonList items={x.reasons} lang={lang} /></div>
+                ))}
+              </details>
+              <details className="crop-details glass-card crop-block"><summary>{ct.r.sources}</summary>
+                <ul className="crop-reasons">{result.data_sources.map((s) => <li key={s}>{s}</li>)}</ul>
+              </details>
+              <p className="crop-hint crop-disclaimer">{ct.r.scoreNote} {ct.r.disclaimer}</p>
+            </>
           )}
-
-          {/* Profit & Cost Comparison Chart */}
-          <section className="card">
-            <div className="card-head">
-              <h3><TrendingUp size={18} /> Profit vs cost — top 5 crops</h3>
-              <span className="sub">₹ per acre</span>
-            </div>
-            <div className="card-body">
-              <div style={{ height: 240 }}>
-                <Bar data={chartData} options={chartOptions({ money: true })} />
-              </div>
-            </div>
-          </section>
-
-          {/* Full Crop Ranked Table */}
-          <section className="card">
-            <div className="card-head">
-              <h3><ListOrdered size={18} /> All crops ranked</h3>
-              <span className="sub">{recommendedCrops.length} crops</span>
-            </div>
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th style={{ width: 40 }}>#</th>
-                    <th>Crop</th>
-                    <th style={{ minWidth: 140 }}>Match</th>
-                    <th className="num hide-sm">Duration</th>
-                    <th className="num hide-sm">Yield/acre</th>
-                    <th className="num">Profit/acre</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recommendedCrops.map((crop, idx) => (
-                    <tr key={crop.id}>
-                      <td className="muted tnum">{idx + 1}</td>
-                      <td>
-                        <div className="row" style={{ gap: 12 }}>
-                          <CropMark name={crop.name} />
-                          <div>
-                            <div className="cell-main">{crop.name}</div>
-                            <div className="cell-sub">{crop.category} · {crop.season}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div className="row" style={{ gap: 10 }}>
-                          <div className="meter" style={{ flex: 1, minWidth: 60 }}>
-                            <span style={{
-                              width: `${crop.matchPct}%`,
-                              background: crop.matchPct >= 80 ? 'var(--green)' : crop.matchPct >= 65 ? 'var(--orange)' : 'var(--danger)'
-                            }} />
-                          </div>
-                          <span className={`badge ${matchTone(crop.matchPct)}`}>{crop.matchPct}%</span>
-                        </div>
-                      </td>
-                      <td className="num hide-sm">{crop.durationDays} d</td>
-                      <td className="num hide-sm">{crop.avgYieldPerAcre} qtl</td>
-                      <td className="num">
-                        <strong className={crop.profitPerAcre >= 0 ? 'text-green' : 'text-danger'}>
-                          ₹{Math.round(crop.profitPerAcre).toLocaleString()}
-                        </strong>
-                        <div className="cell-sub">@ ₹{crop.marketPricePerQtl}/qtl</div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
         </div>
       </div>
     </div>

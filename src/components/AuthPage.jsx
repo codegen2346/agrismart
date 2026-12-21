@@ -184,10 +184,10 @@ export default function AuthPage({ currentLang, setLang }) {
           {/* Quick 1-Click Demo Buttons */}
           <div className="grid-2" style={{ gap: 10 }}>
             <button className="btn btn-secondary" onClick={handleDemoFarmer} style={{ height: 46 }}>
-              <Tractor size={16} /> Demo farmer
+              <Tractor size={16} /> Enter as Farmer
             </button>
             <button className="btn btn-secondary" onClick={handleDemoAdmin} style={{ height: 46 }}>
-              <ShieldCheck size={16} /> Demo officer
+              <ShieldCheck size={16} /> Enter as Officer
             </button>
           </div>
 

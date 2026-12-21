@@ -1,0 +1,294 @@
+{
+  "generated_at": "2026-12-21T07:19:41+00:00",
+  "primary": {
+    "algorithm": "random_forest",
+    "features": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall"
+    ],
+    "calibration": {
+      "applied": false,
+      "validation_before": {
+        "log_loss": 0.06735949562519411,
+        "ece_top_label": 0.04645454545454533,
+        "brier_multiclass": 0.02185878787878788
+      },
+      "validation_after": {
+        "log_loss": 0.4634097511789761,
+        "ece_top_label": 0.32073831944063713,
+        "brier_multiclass": 0.1984557272515286
+      }
+    },
+    "test": {
+      "accuracy": 0.996969696969697,
+      "precision_macro": 0.9971590909090909,
+      "recall_macro": 0.996969696969697,
+      "f1_macro": 0.9969663262210537,
+      "f1_weighted": 0.9969663262210536,
+      "top3_accuracy": 1.0,
+      "log_loss": 0.05499424955877318,
+      "brier_multiclass": 0.015018787878787878,
+      "ece_top_label": 0.045272727272727395
+    },
+    "per_class_test": {
+      "apple": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "banana": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "blackgram": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "chickpea": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "coconut": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "coffee": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "cotton": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "grapes": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "jute": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1": 0.967741935483871,
+        "support": 15
+      },
+      "kidneybeans": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "lentil": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "maize": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "mango": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "mothbeans": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "mungbean": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "muskmelon": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "orange": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "papaya": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "pigeonpeas": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "pomegranate": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "rice": {
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "f1": 0.9655172413793104,
+        "support": 15
+      },
+      "watermelon": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      }
+    },
+    "permutation_importance_test": {
+      "N": {
+        "mean": 0.23331265428425016,
+        "std": 0.012131474407037305
+      },
+      "P": {
+        "mean": 0.1636112336109702,
+        "std": 0.016679198713505813
+      },
+      "K": {
+        "mean": 0.13814843580431216,
+        "std": 0.01439087890674182
+      },
+      "temperature": {
+        "mean": 0.004403231524685969,
+        "std": 0.003110576939284454
+      },
+      "humidity": {
+        "mean": 0.3046726141078668,
+        "std": 0.016733812948635643
+      },
+      "ph": {
+        "mean": 0.008959576904894956,
+        "std": 0.00296664685526455
+      },
+      "rainfall": {
+        "mean": 0.21426737486847575,
+        "std": 0.013318642175895977
+      }
+    },
+    "noise_robustness_test": [
+      {
+        "relative_noise_std": 0.05,
+        "accuracy": 0.9939393939393939,
+        "top3_accuracy": 0.996969696969697
+      },
+      {
+        "relative_noise_std": 0.1,
+        "accuracy": 0.9636363636363636,
+        "top3_accuracy": 0.9939393939393939
+      },
+      {
+        "relative_noise_std": 0.25,
+        "accuracy": 0.803030303030303,
+        "top3_accuracy": 0.9575757575757575
+      }
+    ],
+    "out_of_distribution_probes": [
+      {
+        "probe": "N=400 (typical soil-test available N in kg/ha)",
+        "predicted": "banana",
+        "max_probability": 0.3
+      },
+      {
+        "probe": "temperature=48 C",
+        "predicted": "banana",
+        "max_probability": 0.3
+      },
+      {
+        "probe": "rainfall=1100 mm (annual total instead of dataset scale)",
+        "predicted": "banana",
+        "max_probability": 0.26
+      },
+      {
+        "probe": "pH=3.0",
+        "predicted": "banana",
+        "max_probability": 0.29
+      },
+      {
+        "probe": "all features at training midpoint",
+        "predicted": "banana",
+        "max_probability": 0.27
+      }
+    ]
+  },
+  "fallback_no_rainfall": {
+    "algorithm": "random_forest",
+    "features": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph"
+    ],
+    "calibration": {
+      "applied": false,
+      "validation_before": {
+        "log_loss": 0.1365991431939201,
+        "ece_top_label": 0.06424242424242418,
+        "brier_multiclass": 0.06147696969696969
+      },
+      "validation_after": {
+        "log_loss": 0.5665049566668456,
+        "ece_top_label": 0.34410298136515344,
+        "brier_multiclass": 0.25744702731051655
+      }
+    },
+    "validation": {
+      "accuracy": 0.9666666666666667,
+      "precision_macro": 0.9667748917748917,
+      "recall_macro": 0.9666666666666668,
+      "f1_macro": 0.9665419489668655,
+      "f1_weighted": 0.9665419489668655,
+      "top3_accuracy": 1.0,
+      "log_loss": 0.1365991431939201,
+      "brier_multiclass": 0.06147696969696969,
+      "ece_top_label": 0.06424242424242418
+    },
+    "test": {
+      "accuracy": 0.9757575757575757,
+      "precision_macro": 0.9780654394624982,
+      "recall_macro": 0.9757575757575758,
+      "f1_macro": 0.9758446187748948,
+      "f1_weighted": 0.9758446187748947,
+      "top3_accuracy": 0.996969696969697,
+      "log_loss": 0.20059023368455844,
+      "brier_multiclass": 0.055110909090909085,
+      "ece_top_label": 0.06621212121212118
+    }
+  },
+  "caveat": "These are dataset classification metrics on a held-out split of a dataset that shows strong signs of synthetic, per-crop uniform generation. They measure how well the model separates the dataset's crop 'boxes', NOT real-world agronomic suitability."
+}
