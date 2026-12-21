@@ -43,6 +43,10 @@ DEMO_FARMERS = [
      "village": "Palasa", "region_id": "coastal_south", "active_crops": ["cotton"], "season": "kharif", "preferred_language": "en"},
     {"email": "farmer.c.test@agrismart.local", "name": "Test Farmer C", "state": "Andhra Pradesh", "district": "Kakinada",
      "village": "Peddapuram", "region_id": "coastal_south", "active_crops": ["rice"], "season": "kharif", "preferred_language": "en"},
+    # Control account: same crop as Farmer A but outside the Srikakulam & Kakinada officer's jurisdiction,
+    # so none of that officer's alerts can reach this farmer.
+    {"email": "farmer.d.test@agrismart.local", "name": "Test Farmer D", "state": "Andhra Pradesh", "district": "Visakhapatnam",
+     "village": "Bheemunipatnam", "region_id": "coastal_south", "active_crops": ["rice"], "season": "kharif", "preferred_language": "en"},
 ]
 
 

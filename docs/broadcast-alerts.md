@@ -116,10 +116,11 @@ These accounts are created automatically when `AGRISMART_ENV` is not `production
 | `farmer.a.test@agrismart.local` | Farmer A: Srikakulam (Amadalavalasa), rice, Telugu |
 | `farmer.b.test@agrismart.local` | Farmer B: Srikakulam (Palasa), cotton, English |
 | `farmer.c.test@agrismart.local` | Farmer C: Kakinada (Peddapuram), rice, English |
+| `farmer.d.test@agrismart.local` | Farmer D: Visakhapatnam (Bheemunipatnam), rice, English. Outside the test officer's districts, so it never receives that officer's alerts (control account) |
 
 The test officer's alerts default to **TEST MESSAGE**. The demo farms are not real farms, and no real users are contacted.
 
-**Demo script.** Sign in as the officer and create an alert for district Srikakulam with crop Rice. The preview shows **1** eligible farmer (Farmer A). Publish it. In another browser, Farmer A's bell updates live. Farmers B and C receive nothing.
+**Demo script.** Sign in as the officer and create an alert for district Srikakulam with crop Rice. The preview shows **1** eligible farmer (Farmer A). Publish it. In another browser, Farmer A's bell updates live. Farmers B, C and D receive nothing. Farmer D grows rice too, but Visakhapatnam is outside the officer's jurisdiction, so even "All farmers in my area" alerts never reach Farmer D.
 
 ## Known limitations
 

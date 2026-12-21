@@ -15,6 +15,7 @@ from backend.main import create_app
 OFFICER = "officer.test@agrismart.local"
 OFFICER_TG = "officer.warangal.test@agrismart.local"
 FA, FB, FC = "farmer.a.test@agrismart.local", "farmer.b.test@agrismart.local", "farmer.c.test@agrismart.local"
+FD = "farmer.d.test@agrismart.local"   # rice, Visakhapatnam: outside the test officer's jurisdiction
 
 
 def iso(dt):
@@ -65,7 +66,7 @@ def app_client(client_factory):
 @pytest.fixture
 def H(app_client):
     return {k: login(app_client, e) for k, e in
-            {"officer": OFFICER, "officer_tg": OFFICER_TG, "a": FA, "b": FB, "c": FC}.items()}
+            {"officer": OFFICER, "officer_tg": OFFICER_TG, "a": FA, "b": FB, "c": FC, "d": FD}.items()}
 
 
 def create_and_publish(c, H, **over):
@@ -261,6 +262,20 @@ def test_village_and_all_targeting(app_client, H):
     aid2 = create_and_publish(c, H, targeting={"audience": "all"}, title="TEST: all farmers in jurisdiction")
     for k in ("a", "b", "c"):
         assert aid2 in ids(c, H[k])
+
+
+def test_farmer_outside_jurisdiction_never_receives(app_client, H):
+    """Farmer D grows rice like Farmer A but farms in Visakhapatnam, outside Srikakulam & Kakinada."""
+    c = app_client
+    p = c.post("/api/officer/alerts/preview", json=alert_body(targeting={"audience": "filtered", "crops": ["rice"]}),
+               headers=H["officer"]).json()
+    assert p["eligible_count"] == 2 and "Visakhapatnam" not in p["by_district"]
+    a1 = create_and_publish(c, H)                                                   # Srikakulam + rice
+    a2 = create_and_publish(c, H, targeting={"audience": "filtered", "crops": ["rice"]}, title="TEST: all rice farmers")
+    a3 = create_and_publish(c, H, targeting={"audience": "all"}, title="TEST: all farmers in jurisdiction")
+    assert ids(c, H["d"]) == []
+    assert a1 in ids(c, H["a"]) and a2 in ids(c, H["a"]) and a3 in ids(c, H["a"])
+    assert c.get(f"/api/farmer/alerts/{a1}", headers=H["d"]).status_code in (403, 404)
 
 
 def test_unconfirmed_location_not_targeted(app_client, H):

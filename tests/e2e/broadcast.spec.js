@@ -9,6 +9,11 @@ async function signIn(page, name) {
   await page.getByRole('button', { name: new RegExp(`^${name} —`) }).click();
 }
 
+/** Wait until the farmer's alerts have loaded, so the unread badge is a real starting count. */
+async function alertsLoaded(page) {
+  await expect(page.getByTestId('notification-bell')).not.toHaveAttribute('data-status', 'loading', { timeout: 20_000 });
+}
+
 async function noHorizontalScroll(page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
@@ -18,6 +23,7 @@ async function noHorizontalScroll(page) {
 // or the bottom bar (mobile). The Alerts page has Live / Scheduled / Drafts / All sent filter chips.
 
 async function officerNav(page, label) {
+  await page.locator('.sidebar:visible, .bottom-nav:visible').first().waitFor();   // wait for the portal layout
   const side = page.locator('.sidebar .nav-item').filter({ hasText: label });
   if (await side.isVisible()) await side.click();
   else await page.locator('.bottom-nav button').filter({ hasText: label }).click();
@@ -52,19 +58,21 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   const stamp = Date.now();
   const title = `TEST: Brown planthopper watch ${stamp}`;
   const help = `Please help identify the pest (test ${stamp}).`;
-  const [oc, ac, bc, cc] = await Promise.all([1, 2, 3, 4].map(() => browser.newContext()));
+  const [oc, ac, bc, cc, dc] = await Promise.all([1, 2, 3, 4, 5].map(() => browser.newContext()));
   const officer = await oc.newPage();
   const fa = await ac.newPage();
   const fb = await bc.newPage();
   const fc = await cc.newPage();
+  const fd = await dc.newPage();   // rice farmer outside the officer's districts
 
   // Farmers are already signed in and waiting (no reload later): proves live delivery.
   await signIn(fa, 'Test Farmer A');
   await signIn(fb, 'Test Farmer B');
   await signIn(fc, 'Test Farmer C');
-  await expect(fa.getByTestId('notification-bell')).toBeVisible();
+  await signIn(fd, 'Test Farmer D');
+  await Promise.all([fa, fb, fc, fd].map(alertsLoaded));
   const badgeText = async (p) => ((await p.getByTestId('unread-badge').count()) ? Number(await p.getByTestId('unread-badge').innerText()) : 0);
-  const [a0, b0, c0] = [await badgeText(fa), await badgeText(fb), await badgeText(fc)];
+  const [a0, b0, c0, d0] = [await badgeText(fa), await badgeText(fb), await badgeText(fc), await badgeText(fd)];
 
   // 1–5: officer creates, targets Srikakulam + Paddy, previews the recipient count, publishes.
   await signIn(officer, 'Test Officer \\(Srikakulam & Kakinada\\)');
@@ -91,10 +99,11 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   // 6: Farmer A gets it without refreshing.
   await expect.poll(() => badgeText(fa), { timeout: 30_000 }).toBe(a0 + 1);
   await expect(fa.getByTestId('new-alert-toast')).toContainText(title.slice(0, 20));
-  // 7: Farmers B and C receive nothing.
+  // 7: Farmers B, C and D (rice, but outside the officer's districts) receive nothing.
   await fb.waitForTimeout(3000);
   expect(await badgeText(fb)).toBe(b0);
   expect(await badgeText(fc)).toBe(c0);
+  expect(await badgeText(fd)).toBe(d0);
 
   // 8: Farmer A opens the inbox from the bell and acknowledges.
   await fa.getByTestId('notification-bell').click();
@@ -131,7 +140,7 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   await expect(fa.locator('article', { hasText: title })).toHaveCount(0, { timeout: 30_000 });
   await expect(fa.getByText(`Demo complete — test alert withdrawn ${stamp}`, { exact: false })).toBeVisible();
 
-  await Promise.all([oc, ac, bc, cc].map((c) => c.close()));
+  await Promise.all([oc, ac, bc, cc, dc].map((c) => c.close()));
 });
 
 test('logout clears the previous farmer\'s notifications', async ({ page }, info) => {
@@ -170,7 +179,7 @@ test('"Create test alert for Farmer A" button: published alert reaches Farmer A 
   const fb = await bc.newPage();
   await signIn(fa, 'Test Farmer A');
   await signIn(fb, 'Test Farmer B');
-  await expect(fa.getByTestId('notification-bell')).toBeVisible();
+  await Promise.all([fa, fb].map(alertsLoaded));
   const badge = async (p) => ((await p.getByTestId('unread-badge').count()) ? Number(await p.getByTestId('unread-badge').innerText()) : 0);
   const [a0, b0] = [await badge(fa), await badge(fb)];
 
@@ -205,7 +214,7 @@ test('overview "Broadcast alert" creates the alert in one tap; one confirm publi
   const fb = await bc.newPage();
   await signIn(fa, 'Test Farmer A');
   await signIn(fb, 'Test Farmer B');
-  await expect(fa.getByTestId('notification-bell')).toBeVisible();
+  await Promise.all([fa, fb].map(alertsLoaded));
   const badge = async (p) => ((await p.getByTestId('unread-badge').count()) ? Number(await p.getByTestId('unread-badge').innerText()) : 0);
   const [a0, b0] = [await badge(fa), await badge(fb)];
 

@@ -28,7 +28,7 @@ export default function NotificationBell({ lang, onOpenInbox }) {
   return (
     <div className="al-bell-wrap" ref={ref}>
       <button type="button" className="btn btn-secondary al-bell" aria-label={label} aria-haspopup="true" aria-expanded={open}
-              onClick={() => setOpen((o) => !o)} data-testid="notification-bell">
+              onClick={() => setOpen((o) => !o)} data-testid="notification-bell" data-status={status}>
         <Bell size={18} />
         {n > 0 && <span className="al-badge-count" data-testid="unread-badge">{n > 99 ? '99+' : n}</span>}
       </button>
