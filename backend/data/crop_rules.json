@@ -1,0 +1,2294 @@
+{
+  "schema_version": 1,
+  "generated_by": "ml/build_crop_rules.py",
+  "generated_on": "2026-12-21",
+  "region": "India (season calendars); climate ranges are global FAO EcoCrop values",
+  "sources": [
+    "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+    "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)",
+    "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs",
+    "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+    "Coffee Board of India — arabica 1000–1500 m, robusta 500–1000 m elevation",
+    "National Horticulture Board crop profile (apple) — temperate hill crop requiring winter chilling"
+  ],
+  "crops": [
+    {
+      "id": "rice",
+      "ml_label": "rice",
+      "names": {
+        "en": "Rice (Paddy)",
+        "te": "వరి"
+      },
+      "scientific_name": "Oryza sativa",
+      "category": "cereal",
+      "ecocrop": {
+        "code": 1574,
+        "temp_opt": [
+          20.0,
+          30.0
+        ],
+        "temp_abs": [
+          10.0,
+          36.0
+        ],
+        "rain_annual_opt": [
+          1500.0,
+          2000.0
+        ],
+        "rain_annual_abs": [
+          1000.0,
+          4000.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.0
+        ],
+        "ph_abs": [
+          4.5,
+          9.0
+        ],
+        "texture_opt": [
+          "wide"
+        ],
+        "texture_abs": [
+          "wide"
+        ],
+        "drainage": "poorly (saturated >50% of year)",
+        "cycle_days": [
+          80.0,
+          180.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)",
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": [
+          450,
+          700
+        ],
+        "category": "high",
+        "basis": "fao_water_needs_plus_puddling",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 2369,
+        "season": "KMS 2025-26",
+        "commodity": "Paddy (Common)",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "maize",
+      "ml_label": "maize",
+      "names": {
+        "en": "Maize",
+        "te": "మొక్కజొన్న"
+      },
+      "scientific_name": "Zea mays",
+      "category": "cereal",
+      "ecocrop": {
+        "code": 2175,
+        "temp_opt": [
+          18.0,
+          33.0
+        ],
+        "temp_abs": [
+          10.0,
+          47.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1200.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          1800.0
+        ],
+        "ph_opt": [
+          5.0,
+          7.0
+        ],
+        "ph_abs": [
+          4.5,
+          8.5
+        ],
+        "texture_opt": null,
+        "texture_abs": null,
+        "drainage": null,
+        "cycle_days": [
+          65.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)",
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": [
+          500,
+          800
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 2400,
+        "season": "KMS 2025-26",
+        "commodity": "Maize",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "chickpea",
+      "ml_label": "chickpea",
+      "names": {
+        "en": "Chickpea (Bengal gram)",
+        "te": "శనగలు"
+      },
+      "scientific_name": "Cicer arietinum",
+      "category": "pulse",
+      "ecocrop": {
+        "code": 2479,
+        "temp_opt": [
+          15.0,
+          29.0
+        ],
+        "temp_abs": [
+          7.0,
+          35.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1000.0
+        ],
+        "rain_annual_abs": [
+          300.0,
+          1800.0
+        ],
+        "ph_opt": [
+          6.0,
+          8.5
+        ],
+        "ph_abs": [
+          4.7,
+          9.5
+        ],
+        "texture_opt": [
+          "heavy",
+          "medium"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          90.0,
+          180.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "rabi": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 5875,
+        "season": "RMS 2026-27",
+        "commodity": "Gram",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "kidneybeans",
+      "ml_label": "kidneybeans",
+      "names": {
+        "en": "Kidney beans (Rajma)",
+        "te": "రాజ్మా"
+      },
+      "scientific_name": "Phaseolus vulgaris",
+      "category": "pulse",
+      "ecocrop": {
+        "code": 1668,
+        "temp_opt": [
+          16.0,
+          25.0
+        ],
+        "temp_abs": [
+          7.0,
+          32.0
+        ],
+        "rain_annual_opt": [
+          500.0,
+          2000.0
+        ],
+        "rain_annual_abs": [
+          300.0,
+          4300.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.5
+        ],
+        "ph_abs": [
+          4.0,
+          9.0
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          50.0,
+          270.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": [
+          300,
+          500
+        ],
+        "category": "low",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "pigeonpeas",
+      "ml_label": "pigeonpeas",
+      "names": {
+        "en": "Red gram (Pigeon pea)",
+        "te": "కందులు"
+      },
+      "scientific_name": "Cajanus cajan",
+      "category": "pulse",
+      "ecocrop": {
+        "code": 576,
+        "temp_opt": [
+          18.0,
+          38.0
+        ],
+        "temp_abs": [
+          10.0,
+          45.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1500.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          4000.0
+        ],
+        "ph_opt": [
+          5.0,
+          7.0
+        ],
+        "ph_abs": [
+          4.5,
+          8.4
+        ],
+        "texture_opt": [
+          "medium",
+          "light"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          90.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 8000,
+        "season": "KMS 2025-26",
+        "commodity": "Arhar",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "mothbeans",
+      "ml_label": "mothbeans",
+      "names": {
+        "en": "Moth bean",
+        "te": "మోత్ బీన్స్"
+      },
+      "scientific_name": "Vigna aconitifolia",
+      "category": "pulse",
+      "ecocrop": {
+        "code": 2524,
+        "temp_opt": [
+          24.0,
+          32.0
+        ],
+        "temp_abs": [
+          13.0,
+          45.0
+        ],
+        "rain_annual_opt": [
+          500.0,
+          900.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          2500.0
+        ],
+        "ph_opt": [
+          6.5,
+          7.5
+        ],
+        "ph_abs": [
+          5.0,
+          8.0
+        ],
+        "texture_opt": [
+          "light"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          60.0,
+          90.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "low",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "mungbean",
+      "ml_label": "mungbean",
+      "names": {
+        "en": "Green gram (Moong)",
+        "te": "పెసలు"
+      },
+      "scientific_name": "Vigna radiata",
+      "category": "pulse",
+      "ecocrop": {
+        "code": 2150,
+        "temp_opt": [
+          21.0,
+          36.0
+        ],
+        "temp_abs": [
+          8.0,
+          40.0
+        ],
+        "rain_annual_opt": [
+          650.0,
+          900.0
+        ],
+        "rain_annual_abs": [
+          500.0,
+          1250.0
+        ],
+        "ph_opt": [
+          5.5,
+          6.2
+        ],
+        "ph_abs": [
+          4.3,
+          8.3
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          50.0,
+          120.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi",
+        "zaid"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)",
+        "rabi": "General agronomic practice in India — requires expert review",
+        "zaid": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 8768,
+        "season": "KMS 2025-26",
+        "commodity": "Moong",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "blackgram",
+      "ml_label": "blackgram",
+      "names": {
+        "en": "Black gram (Urad)",
+        "te": "మినుములు"
+      },
+      "scientific_name": "Vigna mungo",
+      "category": "pulse",
+      "ecocrop": {
+        "code": 2149,
+        "temp_opt": [
+          22.0,
+          35.0
+        ],
+        "temp_abs": [
+          8.0,
+          40.0
+        ],
+        "rain_annual_opt": [
+          650.0,
+          900.0
+        ],
+        "rain_annual_abs": [
+          530.0,
+          2430.0
+        ],
+        "ph_opt": [
+          5.5,
+          6.5
+        ],
+        "ph_abs": [
+          4.5,
+          7.5
+        ],
+        "texture_opt": [
+          "heavy",
+          "medium"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          60.0,
+          130.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)",
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 7800,
+        "season": "KMS 2025-26",
+        "commodity": "Urad",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "lentil",
+      "ml_label": "lentil",
+      "names": {
+        "en": "Lentil (Masur)",
+        "te": "మసూర్ పప్పు"
+      },
+      "scientific_name": "Lens culinaris",
+      "category": "pulse",
+      "ecocrop": {
+        "code": 7209,
+        "temp_opt": [
+          15.0,
+          29.0
+        ],
+        "temp_abs": [
+          5.0,
+          32.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1000.0
+        ],
+        "rain_annual_abs": [
+          250.0,
+          2500.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.5
+        ],
+        "ph_abs": [
+          4.5,
+          8.2
+        ],
+        "texture_opt": [
+          "heavy",
+          "medium"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          70.0,
+          240.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 7000,
+        "season": "RMS 2026-27",
+        "commodity": "Masur",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "pomegranate",
+      "ml_label": "pomegranate",
+      "names": {
+        "en": "Pomegranate",
+        "te": "దానిమ్మ"
+      },
+      "scientific_name": "Punica granatum",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 1829,
+        "temp_opt": [
+          23.0,
+          32.0
+        ],
+        "temp_abs": [
+          8.0,
+          40.0
+        ],
+        "rain_annual_opt": [
+          900.0,
+          1200.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          4200.0
+        ],
+        "ph_opt": [
+          6.5,
+          7.5
+        ],
+        "ph_abs": [
+          5.8,
+          8.5
+        ],
+        "texture_opt": [
+          "heavy",
+          "medium"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          180.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "banana",
+      "ml_label": "banana",
+      "names": {
+        "en": "Banana",
+        "te": "అరటి"
+      },
+      "scientific_name": "Musa acuminata",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 7848,
+        "temp_opt": [
+          23.0,
+          33.0
+        ],
+        "temp_abs": [
+          12.0,
+          42.0
+        ],
+        "rain_annual_opt": [
+          1200.0,
+          3600.0
+        ],
+        "rain_annual_abs": [
+          650.0,
+          5000.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.5
+        ],
+        "ph_abs": [
+          4.0,
+          8.4
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          180.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": [
+          1200,
+          2200
+        ],
+        "category": "high",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "mango",
+      "ml_label": "mango",
+      "names": {
+        "en": "Mango",
+        "te": "మామిడి"
+      },
+      "scientific_name": "Mangifera indica",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 1416,
+        "temp_opt": [
+          24.0,
+          30.0
+        ],
+        "temp_abs": [
+          8.0,
+          48.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1500.0
+        ],
+        "rain_annual_abs": [
+          300.0,
+          2600.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.5
+        ],
+        "ph_abs": [
+          4.3,
+          8.5
+        ],
+        "texture_opt": [
+          "medium",
+          "light"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          150.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "grapes",
+      "ml_label": "grapes",
+      "names": {
+        "en": "Grapes",
+        "te": "ద్రాక్ష"
+      },
+      "scientific_name": "Vitis vinifera",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 2160,
+        "temp_opt": [
+          18.0,
+          30.0
+        ],
+        "temp_abs": [
+          10.0,
+          38.0
+        ],
+        "rain_annual_opt": [
+          700.0,
+          850.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          1200.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.5
+        ],
+        "ph_abs": [
+          4.5,
+          8.5
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          160.0,
+          270.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "watermelon",
+      "ml_label": "watermelon",
+      "names": {
+        "en": "Watermelon",
+        "te": "పుచ్చకాయ"
+      },
+      "scientific_name": "Citrullus lanatus",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 708,
+        "temp_opt": [
+          20.0,
+          35.0
+        ],
+        "temp_abs": [
+          15.0,
+          40.0
+        ],
+        "rain_annual_opt": [
+          500.0,
+          700.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          1800.0
+        ],
+        "ph_opt": [
+          6.0,
+          7.0
+        ],
+        "ph_abs": [
+          5.5,
+          7.5
+        ],
+        "texture_opt": [
+          "medium"
+        ],
+        "texture_abs": [
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          0.0,
+          0.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "zaid"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "zaid": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": [
+          400,
+          600
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "muskmelon",
+      "ml_label": "muskmelon",
+      "names": {
+        "en": "Muskmelon",
+        "te": "కర్బూజ"
+      },
+      "scientific_name": "Cucumis melo",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 815,
+        "temp_opt": [
+          18.0,
+          30.0
+        ],
+        "temp_abs": [
+          9.0,
+          35.0
+        ],
+        "rain_annual_opt": [
+          1000.0,
+          1300.0
+        ],
+        "rain_annual_abs": [
+          900.0,
+          2500.0
+        ],
+        "ph_opt": [
+          6.0,
+          7.5
+        ],
+        "ph_abs": [
+          5.0,
+          8.7
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          50.0,
+          120.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "zaid"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "zaid": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": [
+          400,
+          600
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "apple",
+      "ml_label": "apple",
+      "names": {
+        "en": "Apple",
+        "te": "ఆపిల్"
+      },
+      "scientific_name": "Malus domestica",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 1407,
+        "temp_opt": [
+          14.0,
+          27.0
+        ],
+        "temp_abs": [
+          8.0,
+          33.0
+        ],
+        "rain_annual_opt": [
+          700.0,
+          2500.0
+        ],
+        "rain_annual_abs": [
+          500.0,
+          3200.0
+        ],
+        "ph_opt": [
+          6.0,
+          7.0
+        ],
+        "ph_abs": [
+          4.5,
+          8.0
+        ],
+        "texture_opt": [
+          "medium",
+          "light"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          180.0,
+          320.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [
+        {
+          "type": "min_elevation_m",
+          "value": 1000,
+          "mandatory": true,
+          "source": "National Horticulture Board crop profile (apple) — temperate hill crop requiring winter chilling",
+          "review_status": "needs_expert_review",
+          "explanation": "Apple needs winter chilling found in temperate hill regions; plains and coastal areas do not provide it. Low-chill cultivars remain experimental."
+        }
+      ],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "orange",
+      "ml_label": "orange",
+      "names": {
+        "en": "Orange / Sweet orange",
+        "te": "బత్తాయి / నారింజ"
+      },
+      "scientific_name": "Citrus sinensis",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 720,
+        "temp_opt": [
+          20.0,
+          30.0
+        ],
+        "temp_abs": [
+          13.0,
+          38.0
+        ],
+        "rain_annual_opt": [
+          1200.0,
+          2000.0
+        ],
+        "rain_annual_abs": [
+          450.0,
+          2700.0
+        ],
+        "ph_opt": [
+          5.0,
+          6.0
+        ],
+        "ph_abs": [
+          4.0,
+          8.3
+        ],
+        "texture_opt": [
+          "medium",
+          "light"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          180.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": [
+          900,
+          1200
+        ],
+        "category": "high",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "papaya",
+      "ml_label": "papaya",
+      "names": {
+        "en": "Papaya",
+        "te": "బొప్పాయి"
+      },
+      "scientific_name": "Carica papaya",
+      "category": "fruit",
+      "ecocrop": {
+        "code": 630,
+        "temp_opt": [
+          21.0,
+          30.0
+        ],
+        "temp_abs": [
+          12.0,
+          44.0
+        ],
+        "rain_annual_opt": [
+          1500.0,
+          2500.0
+        ],
+        "rain_annual_abs": [
+          1000.0,
+          3000.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.0
+        ],
+        "ph_abs": [
+          4.5,
+          8.0
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          330.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": null,
+        "category": "high",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "coconut",
+      "ml_label": "coconut",
+      "names": {
+        "en": "Coconut",
+        "te": "కొబ్బరి"
+      },
+      "scientific_name": "Cocos nucifera",
+      "category": "plantation",
+      "ecocrop": {
+        "code": 744,
+        "temp_opt": [
+          22.0,
+          34.0
+        ],
+        "temp_abs": [
+          14.0,
+          38.0
+        ],
+        "rain_annual_opt": [
+          1200.0,
+          2400.0
+        ],
+        "rain_annual_abs": [
+          650.0,
+          4000.0
+        ],
+        "ph_opt": [
+          5.0,
+          8.0
+        ],
+        "ph_abs": [
+          4.3,
+          8.7
+        ],
+        "texture_opt": [
+          "medium",
+          "light"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          270.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": null,
+        "category": "high",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "cotton",
+      "ml_label": "cotton",
+      "names": {
+        "en": "Cotton",
+        "te": "పత్తి"
+      },
+      "scientific_name": "Gossypium hirsutum",
+      "category": "fibre",
+      "ecocrop": {
+        "code": 1160,
+        "temp_opt": [
+          22.0,
+          36.0
+        ],
+        "temp_abs": [
+          15.0,
+          42.0
+        ],
+        "rain_annual_opt": [
+          750.0,
+          1200.0
+        ],
+        "rain_annual_abs": [
+          450.0,
+          1500.0
+        ],
+        "ph_opt": [
+          6.0,
+          7.5
+        ],
+        "ph_abs": [
+          5.0,
+          9.5
+        ],
+        "texture_opt": [
+          "heavy",
+          "medium"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light",
+          "organic"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          150.0,
+          200.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": [
+          700,
+          1300
+        ],
+        "category": "high",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 7710,
+        "season": "KMS 2025-26",
+        "commodity": "Cotton (Medium Staple) — kapas",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "jute",
+      "ml_label": "jute",
+      "names": {
+        "en": "Jute",
+        "te": "జనపనార"
+      },
+      "scientific_name": "Corchorus capsularis",
+      "category": "fibre",
+      "ecocrop": {
+        "code": 4849,
+        "temp_opt": [
+          20.0,
+          37.0
+        ],
+        "temp_abs": [
+          13.0,
+          45.0
+        ],
+        "rain_annual_opt": [
+          1500.0,
+          3000.0
+        ],
+        "rain_annual_abs": [
+          900.0,
+          3600.0
+        ],
+        "ph_opt": [
+          6.5,
+          7.0
+        ],
+        "ph_abs": [
+          5.0,
+          8.6
+        ],
+        "texture_opt": [
+          "heavy",
+          "medium"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          80.0,
+          150.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "high",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 5650,
+        "season": "2025-26",
+        "commodity": "Jute",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "coffee",
+      "ml_label": "coffee",
+      "names": {
+        "en": "Coffee",
+        "te": "కాఫీ"
+      },
+      "scientific_name": "Coffea arabica",
+      "category": "plantation",
+      "ecocrop": {
+        "code": 749,
+        "temp_opt": [
+          14.0,
+          28.0
+        ],
+        "temp_abs": [
+          10.0,
+          34.0
+        ],
+        "rain_annual_opt": [
+          1400.0,
+          2300.0
+        ],
+        "rain_annual_abs": [
+          750.0,
+          4200.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.0
+        ],
+        "ph_abs": [
+          4.3,
+          8.4
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          210.0,
+          330.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": null,
+        "category": "high",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [
+        {
+          "type": "min_elevation_m",
+          "value": 500,
+          "mandatory": true,
+          "source": "Coffee Board of India — arabica 1000–1500 m, robusta 500–1000 m elevation",
+          "review_status": "sourced",
+          "explanation": "Coffee in India is grown in hill tracts; below about 500 m elevation it is not cultivated commercially."
+        }
+      ],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "groundnut",
+      "ml_label": null,
+      "names": {
+        "en": "Groundnut",
+        "te": "వేరుశనగ"
+      },
+      "scientific_name": "Arachis hypogaea",
+      "category": "oilseed",
+      "ecocrop": {
+        "code": 2199,
+        "temp_opt": [
+          22.0,
+          32.0
+        ],
+        "temp_abs": [
+          10.0,
+          45.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1500.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          4000.0
+        ],
+        "ph_opt": [
+          5.5,
+          6.5
+        ],
+        "ph_abs": [
+          4.5,
+          8.5
+        ],
+        "texture_opt": [
+          "medium"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light",
+          "organic"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          90.0,
+          150.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)",
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": [
+          500,
+          700
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 7263,
+        "season": "KMS 2025-26",
+        "commodity": "Groundnut",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "sugarcane",
+      "ml_label": null,
+      "names": {
+        "en": "Sugarcane",
+        "te": "చెరకు"
+      },
+      "scientific_name": "Saccharum officinarum",
+      "category": "cash",
+      "ecocrop": {
+        "code": 1884,
+        "temp_opt": [
+          24.0,
+          37.0
+        ],
+        "temp_abs": [
+          15.0,
+          41.0
+        ],
+        "rain_annual_opt": [
+          1500.0,
+          2000.0
+        ],
+        "rain_annual_abs": [
+          1000.0,
+          5000.0
+        ],
+        "ph_opt": [
+          5.0,
+          8.0
+        ],
+        "ph_abs": [
+          4.5,
+          9.0
+        ],
+        "texture_opt": null,
+        "texture_abs": null,
+        "drainage": null,
+        "cycle_days": [
+          210.0,
+          365.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": null,
+      "perennial": true,
+      "season_sources": {},
+      "water": {
+        "need_mm_season": [
+          1500,
+          2500
+        ],
+        "category": "high",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "chilli",
+      "ml_label": null,
+      "names": {
+        "en": "Chilli",
+        "te": "మిరప"
+      },
+      "scientific_name": "Capsicum annuum",
+      "category": "spice",
+      "ecocrop": {
+        "code": 618,
+        "temp_opt": [
+          17.0,
+          30.0
+        ],
+        "temp_abs": [
+          8.0,
+          35.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1250.0
+        ],
+        "rain_annual_abs": [
+          500.0,
+          1700.0
+        ],
+        "ph_opt": [
+          5.5,
+          6.8
+        ],
+        "ph_abs": [
+          4.5,
+          7.0
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          60.0,
+          180.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "General agronomic practice in India — requires expert review",
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": [
+          600,
+          900
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "turmeric",
+      "ml_label": null,
+      "names": {
+        "en": "Turmeric",
+        "te": "పసుపు"
+      },
+      "scientific_name": "Curcuma longa",
+      "category": "spice",
+      "ecocrop": {
+        "code": 828,
+        "temp_opt": [
+          20.0,
+          28.0
+        ],
+        "temp_abs": [
+          18.0,
+          32.0
+        ],
+        "rain_annual_opt": [
+          1000.0,
+          2000.0
+        ],
+        "rain_annual_abs": [
+          800.0,
+          3000.0
+        ],
+        "ph_opt": [
+          6.0,
+          7.0
+        ],
+        "ph_abs": [
+          5.5,
+          7.5
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          270.0,
+          300.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": null,
+        "category": "moderate",
+        "basis": "ecocrop_optimal_rainfall_proxy",
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "tomato",
+      "ml_label": null,
+      "names": {
+        "en": "Tomato",
+        "te": "టమాటా"
+      },
+      "scientific_name": "Lycopersicon esculentum",
+      "category": "vegetable",
+      "ecocrop": {
+        "code": 1379,
+        "temp_opt": [
+          20.0,
+          27.0
+        ],
+        "temp_abs": [
+          7.0,
+          35.0
+        ],
+        "rain_annual_opt": [
+          600.0,
+          1300.0
+        ],
+        "rain_annual_abs": [
+          400.0,
+          1800.0
+        ],
+        "ph_opt": [
+          5.5,
+          6.8
+        ],
+        "ph_abs": [
+          5.0,
+          7.5
+        ],
+        "texture_opt": [
+          "medium",
+          "organic"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          70.0,
+          150.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi",
+        "zaid"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "General agronomic practice in India — requires expert review",
+        "rabi": "General agronomic practice in India — requires expert review",
+        "zaid": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": [
+          400,
+          800
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "sorghum",
+      "ml_label": null,
+      "names": {
+        "en": "Sorghum (Jowar)",
+        "te": "జొన్నలు"
+      },
+      "scientific_name": "Sorghum bicolor",
+      "category": "millet",
+      "ecocrop": {
+        "code": 48747,
+        "temp_opt": [
+          22.0,
+          35.0
+        ],
+        "temp_abs": [
+          8.0,
+          40.0
+        ],
+        "rain_annual_opt": [
+          400.0,
+          600.0
+        ],
+        "rain_annual_abs": [
+          300.0,
+          700.0
+        ],
+        "ph_opt": [
+          5.5,
+          7.5
+        ],
+        "ph_abs": [
+          5.0,
+          8.0
+        ],
+        "texture_opt": [
+          "heavy",
+          "medium"
+        ],
+        "texture_abs": [
+          "wide"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          90.0,
+          300.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif",
+        "rabi"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)",
+        "rabi": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": [
+          450,
+          650
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 3699,
+        "season": "KMS 2025-26",
+        "commodity": "Jowar (Hybrid)",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "pearl_millet",
+      "ml_label": null,
+      "names": {
+        "en": "Pearl millet (Bajra)",
+        "te": "సజ్జలు"
+      },
+      "scientific_name": "Pennisetum glaucum",
+      "category": "millet",
+      "ecocrop": {
+        "code": 8418,
+        "temp_opt": [
+          25.0,
+          35.0
+        ],
+        "temp_abs": [
+          12.0,
+          40.0
+        ],
+        "rain_annual_opt": [
+          400.0,
+          900.0
+        ],
+        "rain_annual_abs": [
+          200.0,
+          1700.0
+        ],
+        "ph_opt": [
+          5.0,
+          6.5
+        ],
+        "ph_abs": [
+          4.5,
+          8.3
+        ],
+        "texture_opt": [
+          "medium",
+          "light"
+        ],
+        "texture_abs": [
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          60.0,
+          120.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "NCERT Class X Contemporary India II, Ch. 4 'Agriculture' (rabi/kharif/zaid crop classification)"
+      },
+      "water": {
+        "need_mm_season": [
+          450,
+          650
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": {
+        "price_rs_per_quintal": 2775,
+        "season": "KMS 2025-26",
+        "commodity": "Bajra",
+        "source": "Directorate of Economics & Statistics, DA&FW — MSP Statement (as on 12.12.2025)",
+        "note": "Minimum Support Price is a government floor price, not a market or harvest-time price forecast."
+      },
+      "last_reviewed": "2026-12-21"
+    },
+    {
+      "id": "foxtail_millet",
+      "ml_label": null,
+      "names": {
+        "en": "Foxtail millet (Korra)",
+        "te": "కొర్రలు"
+      },
+      "scientific_name": "Setaria italica",
+      "category": "millet",
+      "ecocrop": {
+        "code": 9732,
+        "temp_opt": [
+          16.0,
+          26.0
+        ],
+        "temp_abs": [
+          5.0,
+          35.0
+        ],
+        "rain_annual_opt": [
+          500.0,
+          700.0
+        ],
+        "rain_annual_abs": [
+          300.0,
+          4000.0
+        ],
+        "ph_opt": [
+          6.0,
+          6.8
+        ],
+        "ph_abs": [
+          5.5,
+          8.3
+        ],
+        "texture_opt": [
+          "medium",
+          "light"
+        ],
+        "texture_abs": [
+          "heavy",
+          "medium",
+          "light"
+        ],
+        "drainage": "well (dry spells)",
+        "cycle_days": [
+          60.0,
+          120.0
+        ],
+        "source": "FAO EcoCrop database (via OpenCLIM/ecocrop EcoCrop_DB.csv)",
+        "units": {
+          "temp": "°C (mean during growing period)",
+          "rain": "mm per year",
+          "ph": "pH"
+        }
+      },
+      "seasons": [
+        "kharif"
+      ],
+      "perennial": false,
+      "season_sources": {
+        "kharif": "General agronomic practice in India — requires expert review"
+      },
+      "water": {
+        "need_mm_season": [
+          450,
+          650
+        ],
+        "category": "moderate",
+        "basis": "fao_water_needs",
+        "source": "FAO Irrigation Water Management Training Manual No. 3: Irrigation Water Needs (Brouwer & Heibloem, 1986), Table: approximate seasonal crop water needs"
+      },
+      "regional_constraints": [],
+      "msp": null,
+      "last_reviewed": "2026-12-21"
+    }
+  ]
+}
