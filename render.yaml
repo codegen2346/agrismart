@@ -16,3 +16,13 @@ services:
         sync: false
       - key: RATE_LIMIT_PER_MINUTE
         value: "60"
+      - key: AGRISMART_ENV
+        value: production
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SESSION_COOKIE_SAMESITE
+        value: none
+      - key: DEMO_LOGIN_ENABLED
+        value: "false"
+      - key: DEMO_SEED_ON_STARTUP
+        value: "false"

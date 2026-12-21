@@ -18,6 +18,9 @@ This branch replaces the **Crop Recommendation** module with a hybrid, explainab
 
 | Doc | Contents |
 |---|---|
+| [docs/broadcast-alerts.md](docs/broadcast-alerts.md) | Officer Broadcast Alerts: workflow, farmer inbox, analytics definitions, test accounts, limitations |
+| [docs/broadcast-architecture.md](docs/broadcast-architecture.md) | Broadcast data model, lifecycle, targeting, SSE delivery, scheduler, security |
+| [docs/broadcast-testing.md](docs/broadcast-testing.md) | Broadcast test results and scenario coverage |
 | [docs/crop_recommendation.md](docs/crop_recommendation.md) | Module design, rules, ranking, input modes, language, limitations |
 | [docs/architecture.md](docs/architecture.md) | System, ML pipeline, workflow, frontend–backend, hybrid decision diagrams (Mermaid), history isolation |
 | [docs/dataset_report.md](docs/dataset_report.md) | Dataset provenance, licence, units, synthetic-data evidence |
@@ -52,6 +55,22 @@ npm run dev
 #    open http://localhost:5173 → "Enter as Farmer" → Crop Recommendation
 ```
 
+### Officer Broadcast Alerts (local)
+
+The backend creates the alert tables (Alembic) and the **local test accounts** on start-up while `AGRISMART_ENV` is not `production`. To do it explicitly, or to provision a real officer:
+
+```powershell
+.venv\Scripts\python -m backend.broadcast.manage migrate            # apply database migrations
+.venv\Scripts\python -m backend.broadcast.manage seed-demo          # test officer + Farmers A/B/C (development only)
+.venv\Scripts\python -m backend.broadcast.manage list-users
+.venv\Scripts\python -m backend.broadcast.manage create-officer --email you@example.org --name "Name" --designation "AEO" --state "Andhra Pradesh" --districts "Srikakulam,Kakinada"
+.venv\Scripts\python -m backend.broadcast.manage verify-officer --email you@example.org
+```
+
+`create-officer` prompts for the password (or reads `AGRISMART_NEW_PASSWORD`); it is never stored in plain text.
+
+Demo: on the sign-in page open **Local test accounts (development only)** → *Test Officer (Srikakulam & Kakinada)* → **Broadcast Alerts**, create an alert for district *Srikakulam* + crop *Rice (Paddy)* and publish. In a second browser (or private window) sign in as *Test Farmer A*: the bell updates without refreshing. Farmers B and C receive nothing. Details: [docs/broadcast-alerts.md](docs/broadcast-alerts.md).
+
 The trained model is committed in `ml/models/`, so training is optional. To reproduce it:
 
 ```powershell
@@ -72,13 +91,16 @@ npm run test:e2e                                # Playwright e2e (backend must b
 npm run build                                   # production build
 ```
 
-Last run (2026-12-21): **55 pytest, 23 Vitest and 16 Playwright tests passed, 0 failed.**
+For the e2e suite, start the backend with `$env:RATE_LIMIT_PER_MINUTE="2000"; $env:LOGIN_RATE_LIMIT_PER_MINUTE="500"` (several browser contexts share one IP).
+
+Last run (2026-12-21): **107 pytest, 37 Vitest and 19 Playwright tests passed (5 device-specific skips), 0 failed.** See [docs/broadcast-testing.md](docs/broadcast-testing.md).
 
 ## Environment variables
 
 See [.env.example](.env.example).
 
 - **Backend:** `CORS_ORIGINS`, `DATABASE_URL` (SQLite default; PostgreSQL via `postgresql+psycopg://…`), `MODEL_DIR`, `CACHE_DIR`, `WEATHER_TIMEOUT_SECONDS`, `CLIMATE_TIMEOUT_SECONDS`, `CLIMATE_YEARS`, `RATE_LIMIT_PER_MINUTE`, `LOG_LEVEL`.
+- **Broadcast alerts:** `AGRISMART_ENV` (`production` disables demo login/seeding), `SESSION_TTL_HOURS`, `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_SAMESITE`, `DEMO_LOGIN_ENABLED`, `DEMO_SEED_ON_STARTUP`, `DEMO_ACCOUNT_PASSWORD`, `AUTO_MIGRATE`, `ALERT_SCHEDULER_INTERVAL_SECONDS`, `SSE_HEARTBEAT_SECONDS`, `LOGIN_RATE_LIMIT_PER_MINUTE`, `UPLOAD_DIR`.
 - **Frontend:** `VITE_API_BASE_URL`.
 
 No API keys are needed: Open-Meteo is keyless.
@@ -105,5 +127,6 @@ These are summarised here; details are in each document.
 - The Telugu text needs native-speaker review.
 - Voice playback is unverified on mobile devices.
 - OCR was tested only on a synthetic image.
-- History uses a per-device token because the existing login is front-end only.
-- Other modules (weather ticker in the header, IoT, disease scanner) still contain simulated data and were out of scope.
+- Crop history still uses a per-device token (it predates the server-side login added for broadcast alerts).
+- Broadcast alerts are in-app only (no SMS/WhatsApp/e-mail/push); live updates are single-process (polling covers multi-worker setups). See [docs/broadcast-alerts.md](docs/broadcast-alerts.md).
+- Other modules (weather ticker in the header, IoT, disease scanner, the officer portal's Regional Overview table and farmer directory) still contain simulated data and were out of scope.
