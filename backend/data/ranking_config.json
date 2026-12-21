@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "weights": {
+    "ml": 0.40,
+    "climate": 0.20,
+    "water": 0.20,
+    "season": 0.10,
+    "economic": 0.10,
+    "soil": 0.10
+  },
+  "validated": false,
+  "notes": [
+    "Initial experimental weights from the project brief (ml, climate, water, season, economic). 'soil' (pH + texture rule score) was added so Basic mode, which has no ML layer, still accounts for soil.",
+    "Weights are renormalised over the factors available for each crop; the response lists which factors were used.",
+    "The ML model already sees temperature, humidity and rainfall, so 'climate' partially double-counts climate in Advanced mode. It is kept because the climate rules come from an independent source (FAO EcoCrop) and the model barely uses temperature (permutation importance ~0.004).",
+    "These weights have NOT been validated against field outcomes."
+  ]
+}
