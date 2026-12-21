@@ -12,6 +12,10 @@ BACKEND_DIR = ROOT / "backend"
 load_dotenv(ROOT / ".env")
 
 
+def _bool(name: str, default: str) -> bool:
+    return os.getenv(name, default).strip().lower() in ("1", "true", "yes", "on")
+
+
 def _list(name: str, default: str) -> list[str]:
     return [v.strip() for v in os.getenv(name, default).split(",") if v.strip()]
 
@@ -32,6 +36,27 @@ class Settings:
     cache_dir: Path = field(default_factory=lambda: Path(os.getenv("CACHE_DIR", BACKEND_DIR / ".cache")))
     rate_limit_per_minute: int = field(default_factory=lambda: int(os.getenv("RATE_LIMIT_PER_MINUTE", "60")))
     log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
+    # ---- broadcast alerts / authentication
+    app_env: str = field(default_factory=lambda: os.getenv("AGRISMART_ENV", "development").lower())
+    session_ttl_hours: float = field(default_factory=lambda: float(os.getenv("SESSION_TTL_HOURS", "12")))
+    session_cookie_secure: bool = field(default_factory=lambda: _bool("SESSION_COOKIE_SECURE", "false"))
+    session_cookie_samesite: str = field(default_factory=lambda: os.getenv("SESSION_COOKIE_SAMESITE", "lax").lower())
+    demo_login_requested: bool = field(default_factory=lambda: _bool("DEMO_LOGIN_ENABLED", "true"))
+    demo_seed_on_startup: bool = field(default_factory=lambda: _bool("DEMO_SEED_ON_STARTUP", "true"))
+    auto_migrate: bool = field(default_factory=lambda: _bool("AUTO_MIGRATE", "true"))
+    scheduler_interval_s: float = field(default_factory=lambda: float(os.getenv("ALERT_SCHEDULER_INTERVAL_SECONDS", "15")))
+    sse_heartbeat_s: float = field(default_factory=lambda: float(os.getenv("SSE_HEARTBEAT_SECONDS", "15")))
+    login_rate_limit_per_minute: int = field(default_factory=lambda: int(os.getenv("LOGIN_RATE_LIMIT_PER_MINUTE", "10")))
+    upload_dir: Path = field(default_factory=lambda: Path(os.getenv("UPLOAD_DIR", BACKEND_DIR / "data" / "uploads")))
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def demo_login_enabled(self) -> bool:
+        """Password-less sign-in to seeded *test* accounts: never available in production."""
+        return self.demo_login_requested and not self.is_production
 
 
 def get_settings() -> Settings:
