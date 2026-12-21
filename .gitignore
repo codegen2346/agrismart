@@ -37,3 +37,4 @@ ml/datasets/*.csv
 backend/data/*.db
 test-results/
 playwright-report/
+backend/.cache/
