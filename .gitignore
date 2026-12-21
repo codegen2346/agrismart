@@ -43,3 +43,8 @@ backend/.cache/
 backend/data/*.db-wal
 backend/data/*.db-shm
 backend/data/uploads/
+
+# Local backup files
+*.backup
+*.gps-backup
+*.before-sync
