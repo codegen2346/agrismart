@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { TrendingUp, Plus, DollarSign, Calendar, Volume2, Sparkles, CheckCircle, Award } from 'lucide-react';
+import { Plus, BarChart3, ListOrdered, NotebookPen } from 'lucide-react';
 import { TRANSLATIONS } from '../utils/translations';
 import { speakText } from '../utils/speech';
 import { Bar } from 'react-chartjs-2';
+import { PageHeader, ListenButton, CropMark, chartOptions, CHART_COLORS } from './ui';
 
 export default function HarvestTracker({ farmProfile, currentLang }) {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
@@ -44,16 +45,18 @@ export default function HarvestTracker({ farmProfile, currentLang }) {
     labels: harvests.map(h => h.season),
     datasets: [
       {
-        label: 'Net Seasonal Profit (₹)',
+        label: 'Net profit',
         data: harvests.map(h => h.netProfit),
-        backgroundColor: 'rgba(16, 185, 129, 0.75)',
-        borderRadius: 8
+        backgroundColor: CHART_COLORS.green,
+        borderRadius: 6,
+        maxBarThickness: 36
       },
       {
-        label: 'Input Expenses (₹)',
+        label: 'Expenses',
         data: harvests.map(h => h.expenses),
-        backgroundColor: 'rgba(245, 158, 11, 0.65)',
-        borderRadius: 8
+        backgroundColor: CHART_COLORS.beige,
+        borderRadius: 6,
+        maxBarThickness: 36
       }
     ]
   };
@@ -63,135 +66,168 @@ export default function HarvestTracker({ farmProfile, currentLang }) {
     speakText(`Total cumulative net farm profit across ${harvests.length} logged seasons is ${totalProfit.toLocaleString()} Rupees.`, currentLang);
   };
 
+  const totalProfit = harvests.reduce((acc, h) => acc + h.netProfit, 0);
+  const totalRevenue = harvests.reduce((acc, h) => acc + h.revenue, 0);
+  const best = harvests.reduce((a, b) => (b.netProfit > a.netProfit ? b : a), harvests[0]);
+
   return (
-    <div style={{ padding: '0 16px 24px 16px' }}>
-      
-      {/* Top Banner */}
-      <div className="glass-panel" style={{ padding: '20px 24px', marginBottom: '20px', borderRadius: '18px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(245, 158, 11, 0.05))' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-          <div>
-            <h2 style={{ fontSize: '1.4rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <TrendingUp size={24} style={{ color: 'var(--emerald-500)' }} />
-              Crop Yield & Seasonal Profit Tracker
-            </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              Track season-over-season crop yields, gross revenue, input expenses & net farmer profit margins.
-            </p>
-          </div>
-          <button className="btn btn-accent" onClick={handleListenHarvest}>
-            <Volume2 size={18} />
-            {t.voice.listen}
-          </button>
-        </div>
+    <div className="page">
+      <PageHeader
+        eyebrow="Harvest tracker"
+        title="Yield & profit by season"
+        description="Record each harvest to see how your yields, revenue and costs change season to season."
+        actions={<ListenButton onClick={handleListenHarvest} label={t.voice.listen} />}
+      />
+
+      <div className="grid-3 keep-2">
+        <section className="card card-pad">
+          <div className="stat-label">Total net profit</div>
+          <div className="stat-value text-green">₹{totalProfit.toLocaleString('en-IN')}</div>
+          <div className="stat-sub">{harvests.length} seasons logged</div>
+        </section>
+        <section className="card card-pad">
+          <div className="stat-label">Total revenue</div>
+          <div className="stat-value">₹{totalRevenue.toLocaleString('en-IN')}</div>
+          <div className="stat-sub">Gross sales</div>
+        </section>
+        <section className="card card-pad">
+          <div className="stat-label">Best season</div>
+          <div className="stat-value" style={{ fontSize: '1.2rem' }}>{best ? best.season : '—'}</div>
+          <div className="stat-sub">{best ? `${best.crop} · ₹${best.netProfit.toLocaleString('en-IN')}` : ''}</div>
+        </section>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '20px' }}>
-        
-        {/* Left Column: Chart & Log Table */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          
-          {/* Earnings Chart */}
-          <div className="glass-panel" style={{ padding: '20px', borderRadius: '16px' }}>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '14px' }}>Multi-Season Farmer Net Profit Growth</h3>
-            <div style={{ height: '220px' }}>
-              <Bar data={chartData} options={{ responsive: true, maintainAspectRatio: false }} />
+      <div className="split-aside">
+        <div className="stack">
+          <section className="card">
+            <div className="card-head">
+              <h3><BarChart3 size={18} /> Profit vs expenses</h3>
             </div>
-          </div>
-
-          {/* Harvest History Cards */}
-          <div>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '12px' }}>Historical Harvest Logs</h3>
-            <div className="grid-2">
-              {harvests.map((h) => (
-                <div key={h.id} className="glass-card" style={{ padding: '16px', borderLeft: '4px solid var(--emerald-500)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span className="badge badge-success">{h.season}</span>
-                    <strong style={{ fontSize: '1.2rem', color: 'var(--emerald-600)' }}>
-                      ₹{h.netProfit.toLocaleString()} Net
-                    </strong>
-                  </div>
-                  <h4 style={{ fontSize: '1.1rem', margin: '4px 0' }}>{h.crop} ({h.acres} Acres)</h4>
-
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
-                    <div>Total Yield: <strong>{h.yieldQtl} Qtl</strong></div>
-                    <div>Selling Rate: <strong>₹{h.ratePerQtl}/Qtl</strong></div>
-                    <div>Gross Revenue: <strong>₹{h.revenue.toLocaleString()}</strong></div>
-                    <div>Expenses: <strong style={{ color: 'var(--rose-600)' }}>- ₹{h.expenses.toLocaleString()}</strong></div>
-                  </div>
-                </div>
-              ))}
+            <div className="card-body">
+              <div style={{ height: 240 }}>
+                <Bar data={chartData} options={chartOptions({ money: true })} />
+              </div>
             </div>
-          </div>
+          </section>
 
+          <section className="card">
+            <div className="card-head">
+              <h3><ListOrdered size={18} /> Harvest log</h3>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Season & crop</th>
+                    <th className="num hide-sm">Yield</th>
+                    <th className="num hide-sm">Rate</th>
+                    <th className="num hide-sm">Revenue</th>
+                    <th className="num hide-sm">Expenses</th>
+                    <th className="num">Net profit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {harvests.map((h) => (
+                    <tr key={h.id}>
+                      <td>
+                        <div className="row" style={{ gap: 12 }}>
+                          <CropMark name={h.crop} />
+                          <div>
+                            <div className="cell-main">{h.crop}</div>
+                            <div className="cell-sub">{h.season} · {h.acres} acres</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="num hide-sm">{h.yieldQtl} qtl</td>
+                      <td className="num hide-sm">₹{h.ratePerQtl}</td>
+                      <td className="num hide-sm">₹{h.revenue.toLocaleString()}</td>
+                      <td className="num hide-sm text-danger">−₹{h.expenses.toLocaleString()}</td>
+                      <td className="num"><strong className={h.netProfit >= 0 ? 'text-green' : 'text-danger'}>₹{h.netProfit.toLocaleString()}</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
 
-        {/* Right Column: Record New Harvest Form */}
-        <div className="glass-card" style={{ padding: '20px' }}>
-          <h3 style={{ fontSize: '1.1rem', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Plus size={20} style={{ color: 'var(--emerald-500)' }} />
-            Log New Harvest Record
-          </h3>
-
+        {/* Record New Harvest Form */}
+        <aside className="card sticky-col">
+          <div className="card-head">
+            <h3><NotebookPen size={18} /> Record a harvest</h3>
+          </div>
           <form onSubmit={handleAddHarvest}>
-            <div className="form-group">
-              <label className="form-label">Harvest Season & Year:</label>
-              <input
-                type="text"
-                required
-                className="form-control"
-                value={newSeason}
-                onChange={(e) => setNewSeason(e.target.value)}
-              />
-            </div>
+            <div className="card-body">
+              <div className="form-group">
+                <label className="form-label" htmlFor="hv-season">Season & year</label>
+                <input
+                  id="hv-season"
+                  type="text"
+                  required
+                  className="form-control"
+                  value={newSeason}
+                  onChange={(e) => setNewSeason(e.target.value)}
+                />
+              </div>
 
-            <div className="form-group">
-              <label className="form-label">Harvested Crop:</label>
-              <select
-                className="form-select"
-                value={newCrop}
-                onChange={(e) => setNewCrop(e.target.value)}
-              >
-                <option value="Paddy / Rice">Paddy / Rice</option>
-                <option value="Wheat">Wheat</option>
-                <option value="Bt Cotton">Bt Cotton</option>
-                <option value="Maize / Corn">Maize / Corn</option>
-                <option value="Tomato">Tomato</option>
-                <option value="Mustard">Mustard</option>
-              </select>
-            </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="hv-crop">Crop</label>
+                <select
+                  id="hv-crop"
+                  className="form-select"
+                  value={newCrop}
+                  onChange={(e) => setNewCrop(e.target.value)}
+                >
+                  <option value="Paddy / Rice">Paddy / Rice</option>
+                  <option value="Wheat">Wheat</option>
+                  <option value="Bt Cotton">Bt Cotton</option>
+                  <option value="Maize / Corn">Maize / Corn</option>
+                  <option value="Tomato">Tomato</option>
+                  <option value="Mustard">Mustard</option>
+                </select>
+              </div>
 
-            <div className="form-group">
-              <label className="form-label">Total Harvest Quantity (Quintals):</label>
-              <input
-                type="number"
-                required
-                min="1"
-                className="form-control"
-                value={newYieldQtl}
-                onChange={(e) => setNewYieldQtl(e.target.value)}
-              />
-            </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="hv-qty">Quantity harvested</label>
+                <div className="input-suffix">
+                  <input
+                    id="hv-qty"
+                    type="number"
+                    required
+                    min="1"
+                    className="form-control"
+                    value={newYieldQtl}
+                    onChange={(e) => setNewYieldQtl(e.target.value)}
+                  />
+                  <span>quintals</span>
+                </div>
+              </div>
 
-            <div className="form-group">
-              <label className="form-label">Selling Rate per Quintal (₹):</label>
-              <input
-                type="number"
-                required
-                min="500"
-                className="form-control"
-                value={newRate}
-                onChange={(e) => setNewRate(e.target.value)}
-              />
+              <div className="form-group">
+                <label className="form-label" htmlFor="hv-rate">Selling rate</label>
+                <div className="input-suffix">
+                  <input
+                    id="hv-rate"
+                    type="number"
+                    required
+                    min="500"
+                    className="form-control"
+                    value={newRate}
+                    onChange={(e) => setNewRate(e.target.value)}
+                  />
+                  <span>₹ / qtl</span>
+                </div>
+                <span className="field-hint">Expenses are estimated at ₹16,000 per acre.</span>
+              </div>
             </div>
-
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '10px', marginTop: '10px' }}>
-              <Plus size={16} /> Save Harvest Entry
-            </button>
+            <div className="card-foot">
+              <button type="submit" className="btn btn-primary btn-block">
+                <Plus size={16} /> Save harvest
+              </button>
+            </div>
           </form>
-        </div>
-
+        </aside>
       </div>
-
     </div>
   );
 }

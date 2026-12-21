@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Header from './components/Header';
-import Navigation from './components/Navigation';
-import FarmProfileBar from './components/FarmProfileBar';
+import Navigation, { MobileNav, findNavItem } from './components/Navigation';
+import Dashboard from './components/Dashboard';
+import SettingsPage from './components/SettingsPage';
 import CropRecommendation from './components/CropRecommendation';
 import DiseaseDetection from './components/DiseaseDetection';
 import WeatherAdvisory from './components/WeatherAdvisory';
@@ -18,15 +19,14 @@ import SoilHealthCardModal from './components/SoilHealthCardModal';
 import AuthPage from './components/AuthPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { REGIONS, LIVE_MANDI_PRICES } from './data/agriData';
-import { Sprout, Heart, ShieldCheck, LogOut } from 'lucide-react';
 
 function AppContent() {
   const [currentLang, setLang] = useState('en');
   const [darkMode, setDarkMode] = useState(false);
-  const [activeTab, setActiveTab] = useState('cropRec');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [isSoilCardOpen, setIsSoilCardOpen] = useState(false);
 
-  const { currentUser, logout } = useAuth();
+  const { currentUser } = useAuth();
 
   // Dynamic Mandi Prices State managed at top level
   const [mandiPrices, setMandiPrices] = useState(LIVE_MANDI_PRICES);
@@ -41,6 +41,12 @@ function AppContent() {
     npk: REGIONS[0].npkDefault
   });
 
+  // Session activity log (real, in-session events shown on the Dashboard)
+  const [activities, setActivities] = useState([]);
+  const logActivity = useCallback((text) => {
+    setActivities((prev) => [{ id: `${Date.now()}-${Math.random()}`, text, at: new Date() }, ...prev].slice(0, 20));
+  }, []);
+
   // Apply dark mode class to root body
   useEffect(() => {
     if (darkMode) {
@@ -50,6 +56,42 @@ function AppContent() {
     }
   }, [darkMode]);
 
+  // Start a fresh activity log for every sign-in; land on the dashboard
+  useEffect(() => {
+    if (currentUser) {
+      setActivities([{ id: `signin-${Date.now()}`, text: `Signed in as ${currentUser.name}`, at: new Date() }]);
+      setActiveTab('dashboard');
+    }
+  }, [currentUser]);
+
+  // Record farm profile edits (debounced so typing doesn't flood the log)
+  const lastProfile = useRef(farmProfile);
+  useEffect(() => {
+    if (lastProfile.current === farmProfile) return;
+    lastProfile.current = farmProfile;
+    const id = setTimeout(() => logActivity('Updated farm details'), 900);
+    return () => clearTimeout(id);
+  }, [farmProfile, logActivity]);
+
+  // Scroll to top on module change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
+
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+
+  const navigate = useCallback(
+    (tabId) => {
+      if (activeTabRef.current !== tabId && tabId !== 'dashboard') {
+        const item = findNavItem(tabId, 'en');
+        if (item) logActivity(`Opened ${item.label}`);
+      }
+      setActiveTab(tabId);
+    },
+    [logActivity]
+  );
+
   // 1. ENTRY ROUTE CHECK: If user is not logged in, render the AuthPage directly!
   if (!currentUser) {
     return <AuthPage currentLang={currentLang} setLang={setLang} />;
@@ -58,69 +100,68 @@ function AppContent() {
   // 2. ADMIN ROLE VIEW: If logged in as Admin / Extension Officer, render ONLY the Admin Dashboard!
   if (currentUser.role === 'admin') {
     return (
-      <div style={{ maxWidth: '1440px', margin: '0 auto', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        
-        {/* Dedicated Admin Officer Header */}
-        <header className="glass-panel" style={{ margin: '16px 16px 8px 16px', padding: '14px 24px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'linear-gradient(135deg, #0284c7, #0369a1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-              <ShieldCheck size={26} />
-            </div>
-            <div>
-              <h2 style={{ fontSize: '1.3rem', margin: 0, color: 'var(--text-primary)' }}>
-                AgriSmart Extension Officer Portal
-              </h2>
-              <span style={{ fontSize: '0.8rem', color: 'var(--sky-600)', fontWeight: 600 }}>
-                Logged in as {currentUser.name} ({currentUser.designation || 'Senior Agricultural Officer'})
-              </span>
-            </div>
-          </div>
+      <div className="main-col" style={{ minHeight: '100vh' }}>
+        <Header
+          currentLang={currentLang}
+          setLang={setLang}
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+          activeTab="admin"
+        />
 
-          <button className="btn btn-secondary" onClick={logout} style={{ padding: '8px 14px', fontSize: '0.85rem' }}>
-            <LogOut size={16} /> Sign Out
-          </button>
-        </header>
-
-        {/* Admin Dashboard ONLY */}
-        <main style={{ flex: 1 }}>
+        <main className="content">
           <AdminDashboard mandiPrices={mandiPrices} setMandiPrices={setMandiPrices} currentLang={currentLang} />
         </main>
 
-        <footer style={{ margin: '20px 16px', padding: '16px 24px', borderRadius: '16px', background: 'var(--bg-glass)', border: '1px solid var(--border-color)', fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-          AgriSmart Agricultural Extension Command Center • Government of India & State Agriculture Departments
+        <footer className="app-footer" style={{ paddingBottom: 18 }}>
+          <span><strong>AgriSmart</strong> Agricultural Extension Command Centre</span>
+          <span>Government of India & State Agriculture Departments</span>
         </footer>
       </div>
     );
   }
 
-  // 3. FARMER ROLE VIEW: Render the complete 10-module Advisory Platform for Farmers!
+  // 3. FARMER ROLE VIEW: Render the complete advisory platform for farmers
   const handleVoiceSearchRoute = (query) => {
     const q = query.toLowerCase();
     if (q.includes('disease') || q.includes('leaf') || q.includes('spot') || q.includes('blight')) {
-      setActiveTab('disease');
+      navigate('disease');
     } else if (q.includes('weather') || q.includes('rain') || q.includes('temp')) {
-      setActiveTab('weather');
+      navigate('weather');
     } else if (q.includes('water') || q.includes('irrigation') || q.includes('pump')) {
-      setActiveTab('irrigation');
+      navigate('irrigation');
     } else if (q.includes('fertilizer') || q.includes('pest') || q.includes('urea') || q.includes('dap')) {
-      setActiveTab('fertilizer');
+      navigate('fertilizer');
     } else if (q.includes('price') || q.includes('mandi') || q.includes('market') || q.includes('rate')) {
-      setActiveTab('market');
+      navigate('market');
     } else if (q.includes('harvest') || q.includes('history') || q.includes('profit')) {
-      setActiveTab('harvest');
+      navigate('harvest');
     } else if (q.includes('satellite') || q.includes('ndvi') || q.includes('map')) {
-      setActiveTab('ndvi');
+      navigate('ndvi');
     } else if (q.includes('scheme') || q.includes('subsidy') || q.includes('kisan') || q.includes('insurance')) {
-      setActiveTab('schemes');
+      navigate('schemes');
     } else if (q.includes('iot') || q.includes('sensor')) {
-      setActiveTab('iot');
+      navigate('iot');
     } else {
-      setActiveTab('cropRec');
+      navigate('cropRec');
     }
   };
 
+  const openSoilCard = () => setIsSoilCardOpen(true);
+
   const renderActiveTabModule = () => {
     switch (activeTab) {
+      case 'dashboard':
+        return (
+          <Dashboard
+            currentUser={currentUser}
+            farmProfile={farmProfile}
+            mandiPrices={mandiPrices}
+            setActiveTab={navigate}
+            activities={activities}
+            onOpenSoilCard={openSoilCard}
+          />
+        );
       case 'cropRec':
         return <CropRecommendation farmProfile={farmProfile} currentLang={currentLang} />;
       case 'disease':
@@ -141,43 +182,52 @@ function AppContent() {
         return <GovernmentSchemes farmProfile={farmProfile} currentLang={currentLang} />;
       case 'iot':
         return <IoTSimulator farmProfile={farmProfile} currentLang={currentLang} />;
+      case 'settings':
+        return (
+          <SettingsPage
+            farmProfile={farmProfile}
+            setFarmProfile={setFarmProfile}
+            currentLang={currentLang}
+            setLang={setLang}
+            darkMode={darkMode}
+            setDarkMode={setDarkMode}
+            onOpenSoilCard={openSoilCard}
+          />
+        );
       default:
         return <CropRecommendation farmProfile={farmProfile} currentLang={currentLang} />;
     }
   };
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      
-      {/* Header */}
-      <Header
-        currentLang={currentLang}
-        setLang={setLang}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-        farmProfile={farmProfile}
-        onVoiceSearch={handleVoiceSearchRoute}
-      />
+    <div className="app-shell">
+      {/* Desktop sidebar */}
+      <Navigation activeTab={activeTab} setActiveTab={navigate} currentLang={currentLang} />
 
-      {/* Navigation Tabs */}
-      <Navigation
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        currentLang={currentLang}
-      />
+      <div className="main-col">
+        <Header
+          currentLang={currentLang}
+          setLang={setLang}
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+          farmProfile={farmProfile}
+          onVoiceSearch={handleVoiceSearchRoute}
+          activeTab={activeTab}
+          onOpenSettings={() => navigate('settings')}
+        />
 
-      {/* Farm Context Setup Bar */}
-      <FarmProfileBar
-        farmProfile={farmProfile}
-        setFarmProfile={setFarmProfile}
-        currentLang={currentLang}
-        onOpenSoilCard={() => setIsSoilCardOpen(true)}
-      />
+        <main className="content" key={activeTab}>
+          {renderActiveTabModule()}
+        </main>
 
-      {/* Main Advisory Feature Workspace */}
-      <main style={{ flex: 1 }}>
-        {renderActiveTabModule()}
-      </main>
+        <footer className="app-footer">
+          <span><strong>AgriSmart</strong> — AI-powered crop advisory for Indian farmers</span>
+          <span>Kisan Call Centre: <strong>1800-180-1551</strong> (toll-free)</span>
+        </footer>
+      </div>
+
+      {/* Mobile bottom navigation */}
+      <MobileNav activeTab={activeTab} setActiveTab={navigate} currentLang={currentLang} />
 
       {/* Floating AI Kisan Chatbot Widget */}
       <AgriChatbot currentLang={currentLang} />
@@ -188,36 +238,6 @@ function AppContent() {
         onClose={() => setIsSoilCardOpen(false)}
         farmProfile={farmProfile}
       />
-
-      {/* Unified AgriSmart Footer */}
-      <footer style={{
-        margin: '20px 16px',
-        padding: '16px 24px',
-        borderRadius: '16px',
-        background: 'var(--bg-glass)',
-        border: '1px solid var(--border-color)',
-        fontSize: '0.85rem',
-        color: 'var(--text-muted)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Sprout size={18} style={{ color: 'var(--emerald-500)' }} />
-          <strong>AgriSmart</strong> — Empowering Farmers with AI & Data-Driven Crop Guidance.
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <span>Kisan Call Helpline: <strong>1800-180-1551 (Toll-Free)</strong></span>
-          <span>|</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            Built with <Heart size={14} style={{ color: 'var(--rose-500)' }} /> for Indian Agriculture
-          </span>
-        </div>
-      </footer>
-
     </div>
   );
 }

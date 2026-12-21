@@ -1,8 +1,17 @@
 import React, { useState, useMemo } from 'react';
-import { Droplets, Gauge, Play, Power, CheckCircle, AlertTriangle, Clock, Volume2, Sparkles, Layers } from 'lucide-react';
+import { Droplets, Gauge, Power, Clock, Sprout, Lightbulb, Waves, CloudDrizzle } from 'lucide-react';
 import { CROPS_DATA } from '../data/agriData';
 import { TRANSLATIONS } from '../utils/translations';
 import { speakText } from '../utils/speech';
+import { PageHeader, ListenButton, CropMark, rangeFill } from './ui';
+
+const STAGES = [
+  { id: 'initial', label: 'Sowing / germination', hint: '0–20 days' },
+  { id: 'crop_dev', label: 'Vegetative growth', hint: '20–50 days' },
+  { id: 'mid_season', label: 'Flowering & grain filling', hint: 'Peak water need' },
+  { id: 'maturity', label: 'Ripening & maturation', hint: 'Reducing need' },
+  { id: 'harvest', label: 'Pre-harvest dry down', hint: 'Minimal water' }
+];
 
 export default function IrrigationGuidance({ farmProfile, currentLang }) {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
@@ -49,205 +58,236 @@ export default function IrrigationGuidance({ farmProfile, currentLang }) {
     speakText(text, currentLang);
   };
 
+  const moistureState = soilMoisture < 30
+    ? { label: 'Dry — irrigation required', badge: 'badge-danger', color: 'var(--danger)' }
+    : soilMoisture > 70
+      ? { label: 'Wet — hold irrigation', badge: 'badge-info', color: 'var(--water)' }
+      : { label: 'Optimal moisture', badge: 'badge-success', color: 'var(--green)' };
+
+  const isUrgent = soilMoisture < 30;
+  const stage = STAGES.find(s => s.id === growthStage);
+
   return (
-    <div style={{ padding: '0 16px 24px 16px' }}>
-      
-      {/* Top Banner */}
-      <div className="glass-panel" style={{ padding: '20px 24px', marginBottom: '20px', borderRadius: '18px', background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(6, 78, 59, 0.05))' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-          <div>
-            <h2 style={{ fontSize: '1.4rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Droplets size={24} style={{ color: 'var(--sky-500)' }} />
-              Intelligent Precision Irrigation Guidance
-            </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              Optimizes farm water usage based on real-time soil moisture sensors, crop evapotranspiration & weather forecasts.
-            </p>
+    <div className="page">
+      <PageHeader
+        eyebrow="Irrigation advisor"
+        title="How much water does your crop need?"
+        description="Set the current soil moisture, crop and growth stage. AgriSmart calculates the water volume and pump run time for your field."
+        actions={<ListenButton onClick={handleListenAdvisory} label={t.voice.listen} />}
+      />
+
+      <div className="split">
+        {/* ---------------- Inputs ---------------- */}
+        <aside className="card sticky-col">
+          <div className="card-head">
+            <h3><Gauge size={18} /> Field conditions</h3>
           </div>
-          <button className="btn btn-accent" onClick={handleListenAdvisory}>
-            <Volume2 size={18} />
-            {t.voice.listen}
-          </button>
-        </div>
-      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: '20px' }}>
-        
-        {/* Soil Moisture & Crop Context Setup */}
-        <div className="glass-card" style={{ padding: '20px' }}>
-          <h3 style={{ fontSize: '1.1rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Gauge size={20} style={{ color: 'var(--sky-500)' }} />
-            Field & Moisture Controls
-          </h3>
+          <div className="card-body">
+            {/* Soil moisture presentation */}
+            <div className="field">
+              <div className="field-row">
+                <span className="form-label">Soil moisture</span>
+                <span className="stat-value" style={{ fontSize: '1.6rem', marginTop: 0, color: moistureState.color }}>{soilMoisture}%</span>
+              </div>
 
-          {/* Soil Moisture Slider */}
-          <div className="form-group">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="form-label">Soil Moisture Content:</span>
-              <strong style={{ color: soilMoisture < 30 ? 'var(--rose-600)' : soilMoisture > 70 ? 'var(--sky-600)' : 'var(--emerald-600)' }}>
-                {soilMoisture}%
-              </strong>
+              <div style={{ position: 'relative', marginTop: 4 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '25fr 50fr 25fr', height: 10, borderRadius: 10, overflow: 'hidden' }}>
+                  <div style={{ background: 'var(--danger-50)', borderRight: '2px solid var(--surface)' }} />
+                  <div style={{ background: 'var(--green-100)', borderRight: '2px solid var(--surface)' }} />
+                  <div style={{ background: 'var(--water-50)' }} />
+                </div>
+                <div style={{
+                  position: 'absolute', top: -4, width: 4, height: 18, borderRadius: 4,
+                  left: `calc(${((soilMoisture - 10) / 80) * 100}% - 2px)`,
+                  background: 'var(--ink)', transition: 'left 0.2s var(--ease)'
+                }} />
+              </div>
+              <div className="range-scale" style={{ marginTop: 6 }}>
+                <span>Dry</span><span>Optimal</span><span>Wet</span>
+              </div>
+
+              <input
+                type="range"
+                min="10"
+                max="90"
+                value={soilMoisture}
+                onChange={(e) => setSoilMoisture(parseInt(e.target.value))}
+                style={{ ...rangeFill(soilMoisture, 10, 90), marginTop: 6 }}
+                aria-label="Soil moisture"
+              />
+              <span className={`badge ${moistureState.badge}`} style={{ alignSelf: 'flex-start' }}>{moistureState.label}</span>
             </div>
-            <input
-              type="range"
-              min="10"
-              max="90"
-              value={soilMoisture}
-              onChange={(e) => setSoilMoisture(parseInt(e.target.value))}
-            />
-            <span className={`badge ${soilMoisture < 30 ? 'badge-danger' : soilMoisture > 70 ? 'badge-info' : 'badge-success'}`} style={{ marginTop: '6px', alignSelf: 'flex-start' }}>
-              {soilMoisture < 30 ? 'Dry - Irrigation Required' : soilMoisture > 70 ? 'Wet - Hold Irrigation' : 'Optimal Moisture'}
-            </span>
+
+            <div className="divider" />
+
+            {/* Crop */}
+            <div className="field">
+              <label className="form-label" htmlFor="irr-crop">Crop in the field</label>
+              <select
+                id="irr-crop"
+                className="form-select"
+                value={selectedCropId}
+                onChange={(e) => setSelectedCropId(e.target.value)}
+              >
+                {CROPS_DATA.map(c => (
+                  <option key={c.id} value={c.id}>{c.name} ({c.waterRequirement.split(' ')[0]} Water)</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Growth stage */}
+            <div className="field">
+              <span className="form-label">Growth stage</span>
+              <div className="stack-sm" style={{ gap: 6 }}>
+                {STAGES.map(s => (
+                  <button
+                    key={s.id}
+                    className={`select-row ${growthStage === s.id ? 'active' : ''}`}
+                    onClick={() => setGrowthStage(s.id)}
+                    style={{ padding: '9px 12px' }}
+                    aria-pressed={growthStage === s.id}
+                  >
+                    <span style={{
+                      width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
+                      border: growthStage === s.id ? '5px solid var(--green)' : '1.5px solid var(--line-strong)',
+                      background: 'var(--surface)'
+                    }} />
+                    <span className="grow" style={{ fontSize: '0.86rem', fontWeight: 500 }}>{s.label}</span>
+                    <span className="muted" style={{ fontSize: '0.74rem' }}>{s.hint}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '16px 0' }} />
-
-          {/* Select Target Crop */}
-          <div className="form-group">
-            <label className="form-label">Current Farm Crop:</label>
-            <select
-              className="form-select"
-              value={selectedCropId}
-              onChange={(e) => setSelectedCropId(e.target.value)}
-            >
-              {CROPS_DATA.map(c => (
-                <option key={c.id} value={c.id}>{c.name} ({c.waterRequirement.split(' ')[0]} Water)</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Select Crop Growth Stage */}
-          <div className="form-group">
-            <label className="form-label">Crop Development Stage:</label>
-            <select
-              className="form-select"
-              value={growthStage}
-              onChange={(e) => setGrowthStage(e.target.value)}
-            >
-              <option value="initial">Initial Sowing / Germination (0-20 days)</option>
-              <option value="crop_dev">Vegetative Growth (20-50 days)</option>
-              <option value="mid_season">Mid-Season Flowering & Grain Filling (Peak Water)</option>
-              <option value="maturity">Ripening & Maturation Stage</option>
-              <option value="harvest">Pre-Harvest Dry Down</option>
-            </select>
-          </div>
-
-          {/* Smart Pump Trigger Button */}
-          <div style={{ marginTop: '20px' }}>
+          <div className="card-foot">
             <button
-              className={`btn ${isPumpActive ? 'btn-accent' : 'btn-primary'}`}
+              className={`btn btn-block ${isPumpActive ? 'btn-accent' : 'btn-primary'}`}
               onClick={handleTogglePump}
-              style={{ width: '100%', padding: '12px', fontSize: '1rem' }}
+              style={{ height: 46 }}
             >
               <Power size={18} />
-              {isPumpActive ? 'Stop Drip Valve / Pump' : 'Start Drip Pump Simulator'}
+              {isPumpActive ? 'Stop pump' : 'Start drip pump'}
             </button>
             {isPumpActive && (
-              <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--emerald-600)', fontSize: '0.85rem' }}>
-                <span className="pulse-dot"></span> Pump Active: Flowing at 45 L/min
+              <div className="row" style={{ marginTop: 10, gap: 8, color: 'var(--green)', fontSize: '0.84rem', fontWeight: 500 }}>
+                <span className="pulse-dot" /> Pump running · flowing at 45 L/min
               </div>
             )}
           </div>
-        </div>
+        </aside>
 
-        {/* Calculation & Schedule Output */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          
-          {/* Main Calculation Card */}
-          <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-              <div>
-                <span className="badge badge-info" style={{ marginBottom: '6px' }}>
-                  Smart Water Balance Calculator
-                </span>
-                <h3 style={{ fontSize: '1.5rem', margin: '4px 0', color: 'var(--text-primary)' }}>
-                  Water Requirement for {targetCrop.name}
-                </h3>
-                <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                  Farm Area: {farmProfile.landAcres} Acres • Growth Stage: {growthStage.replace('_', ' ').toUpperCase()}
-                </span>
-              </div>
-
-              <div style={{ textAlign: 'right', background: 'var(--bg-tertiary)', padding: '14px 20px', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-                <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--sky-600)' }}>
-                  {totalWaterLiters.toLocaleString()} L
+        {/* ---------------- Recommendation ---------------- */}
+        <div className="stack">
+          <section className="card">
+            <div className="card-body" style={{ paddingTop: 24 }}>
+              <div className="row-between wrap" style={{ alignItems: 'flex-start', gap: 20 }}>
+                <div>
+                  <span className={`badge ${isUrgent ? 'badge-danger' : soilMoisture > 70 ? 'badge-info' : 'badge-success'}`}>
+                    {isUrgent ? 'Irrigate today' : soilMoisture > 70 ? 'No irrigation needed' : 'Next irrigation in 3 days'}
+                  </span>
+                  <h2 style={{ fontSize: '1.35rem', marginTop: 10 }}>Water needed for {targetCrop.name}</h2>
+                  <div className="muted" style={{ fontSize: '0.88rem', marginTop: 2 }}>
+                    {farmProfile.landAcres} acres · {stage ? stage.label : growthStage}
+                  </div>
                 </div>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Total Water Volume Needed</span>
-              </div>
-            </div>
-
-            {/* Per Acre Breakdown */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '14px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
-              <div>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Water per Acre</span>
-                <div style={{ fontSize: '1.15rem', fontWeight: 700 }}>{calculatedLitersPerAcre.toLocaleString()} Liters/acre</div>
-              </div>
-
-              <div>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Equivalent Depth</span>
-                <div style={{ fontSize: '1.15rem', fontWeight: 700 }}>{baseDeficitMm.toFixed(1)} mm</div>
-              </div>
-
-              <div>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Next Water Due</span>
-                <div style={{ fontSize: '1.15rem', fontWeight: 700, color: soilMoisture < 30 ? 'var(--rose-600)' : 'var(--emerald-600)' }}>
-                  {soilMoisture < 30 ? 'IMMEDIATE' : 'In 3 Days'}
+                <div style={{ textAlign: 'right' }}>
+                  <div className="stat-hero text-water">{totalWaterLiters.toLocaleString()}<span style={{ fontSize: '1.1rem', fontWeight: 600, marginLeft: 4 }}>L</span></div>
+                  <div className="stat-label">Total for your field</div>
                 </div>
               </div>
             </div>
-          </div>
+            <div className="metric-row">
+              <div>
+                <div className="stat-label">Per acre</div>
+                <div className="stat-value" style={{ fontSize: '1.15rem' }}>{calculatedLitersPerAcre.toLocaleString()} <small>L</small></div>
+              </div>
+              <div>
+                <div className="stat-label">Equivalent depth</div>
+                <div className="stat-value" style={{ fontSize: '1.15rem' }}>{baseDeficitMm.toFixed(1)} <small>mm</small></div>
+              </div>
+              <div>
+                <div className="stat-label">Next water due</div>
+                <div className="stat-value" style={{ fontSize: '1.15rem', color: isUrgent ? 'var(--danger)' : 'var(--green)' }}>
+                  {isUrgent ? 'Immediately' : 'In 3 days'}
+                </div>
+              </div>
+            </div>
+          </section>
 
-          {/* Irrigation Method Run Times */}
+          {/* Methods */}
           <div className="grid-2">
-            
-            <div className="glass-card" style={{ padding: '20px', borderLeft: '4px solid var(--emerald-500)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <h4 style={{ fontSize: '1.1rem', margin: 0, color: 'var(--emerald-700)' }}>
-                  💧 Drip Irrigation (Recommended)
-                </h4>
-                <span className="badge badge-success">95% Efficiency</span>
+            <section className="card card-pad">
+              <div className="row-between">
+                <div className="icon-tile water"><Waves size={20} /></div>
+                <span className="badge badge-success">Recommended · 95% efficient</span>
               </div>
-              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                Delivers water directly to crop root zone with minimum evaporation losses.
+              <h3 style={{ fontSize: '1.02rem', marginTop: 16 }}>Drip irrigation</h3>
+              <p className="muted" style={{ fontSize: '0.86rem', marginTop: 4 }}>
+                Delivers water directly to the root zone with minimum evaporation losses.
               </p>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                <Clock size={18} style={{ display: 'inline', marginRight: '6px' }} />
-                {dripDurationHours} Hours Run Time
+              <div className="row" style={{ gap: 8, marginTop: 16 }}>
+                <Clock size={18} className="muted" />
+                <span className="stat-value" style={{ marginTop: 0, fontSize: '1.4rem' }}>{dripDurationHours} <small>hours run time</small></span>
               </div>
-            </div>
+            </section>
 
-            <div className="glass-card" style={{ padding: '20px', borderLeft: '4px solid var(--sky-500)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <h4 style={{ fontSize: '1.1rem', margin: 0, color: 'var(--sky-600)' }}>
-                  🌧️ Overhead Sprinkler System
-                </h4>
-                <span className="badge badge-info">75% Efficiency</span>
+            <section className="card card-pad">
+              <div className="row-between">
+                <div className="icon-tile neutral"><CloudDrizzle size={20} /></div>
+                <span className="badge badge-neutral">75% efficient</span>
               </div>
-              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                Suitable for closely spaced crops like Wheat, Mustard & Pulses.
+              <h3 style={{ fontSize: '1.02rem', marginTop: 16 }}>Overhead sprinkler</h3>
+              <p className="muted" style={{ fontSize: '0.86rem', marginTop: 4 }}>
+                Suitable for closely spaced crops like wheat, mustard and pulses.
               </p>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                <Clock size={18} style={{ display: 'inline', marginRight: '6px' }} />
-                {sprinklerDurationHours} Hours Run Time
+              <div className="row" style={{ gap: 8, marginTop: 16 }}>
+                <Clock size={18} className="muted" />
+                <span className="stat-value" style={{ marginTop: 0, fontSize: '1.4rem' }}>{sprinklerDurationHours} <small>hours run time</small></span>
               </div>
-            </div>
-
+            </section>
           </div>
 
-          {/* Water Saving Tips */}
-          <div className="glass-card" style={{ padding: '16px', background: 'var(--bg-tertiary)' }}>
-            <h4 style={{ fontSize: '0.95rem', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Sparkles size={16} style={{ color: 'var(--emerald-500)' }} /> Water Conservation Advisory:
-            </h4>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0 }}>
-              Apply organic paddy straw mulching to conserve up to 35% soil moisture. Irrigate during early morning (5:00 AM - 8:00 AM) or evening to minimize evapotranspiration water loss.
-            </p>
+          {/* Crop information */}
+          <section className="card">
+            <div className="card-head">
+              <h3><Sprout size={18} /> Crop information</h3>
+            </div>
+            <div className="card-body row" style={{ gap: 16, alignItems: 'flex-start' }}>
+              <CropMark name={targetCrop.name} size="lg" />
+              <div className="grow" style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 700 }}>{targetCrop.name} <span className="muted" style={{ fontWeight: 500 }}>· {targetCrop.hindiName}</span></div>
+                <div className="grid-3" style={{ marginTop: 12, gap: 12 }}>
+                  <div>
+                    <div className="stat-label">Seasonal water need</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem', marginTop: 2 }}>{targetCrop.waterRequirement}</div>
+                  </div>
+                  <div>
+                    <div className="stat-label">Crop duration</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem', marginTop: 2 }}>{targetCrop.durationDays} days</div>
+                  </div>
+                  <div>
+                    <div className="stat-label">Season</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem', marginTop: 2 }}>{targetCrop.season}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div className="callout">
+            <Lightbulb size={18} style={{ color: 'var(--orange-700)' }} />
+            <div>
+              <strong>Save water:</strong> Apply paddy straw mulch to conserve up to 35% soil moisture. Irrigate in the early morning (5–8 AM) or evening to reduce evaporation loss.
+            </div>
           </div>
 
+          <p className="muted" style={{ fontSize: '0.78rem', display: 'flex', gap: 6, alignItems: 'center' }}>
+            <Droplets size={13} /> Estimates assume 4,050 litres per mm per acre and standard pump flow rates.
+          </p>
         </div>
-
       </div>
-
     </div>
   );
 }

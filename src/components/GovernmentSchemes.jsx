@@ -1,18 +1,23 @@
 import React, { useState } from 'react';
-import { Landmark, FileText, CheckCircle, ExternalLink, Search, Volume2, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Landmark, FileText, CheckCircle2, ExternalLink, Search, Gift, UserCheck, ChevronRight, Volume2 } from 'lucide-react';
 import { GOVT_SCHEMES } from '../data/agriData';
 import { TRANSLATIONS } from '../utils/translations';
 import { speakText } from '../utils/speech';
+import { PageHeader, ListenButton } from './ui';
 
 export default function GovernmentSchemes({ farmProfile, currentLang }) {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedScheme, setSelectedScheme] = useState(GOVT_SCHEMES[0]);
+  const [category, setCategory] = useState('All'); // UI filter
 
-  const filteredSchemes = GOVT_SCHEMES.filter(s => 
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    s.category.toLowerCase().includes(searchQuery.toLowerCase())
+  const categories = ['All', ...Array.from(new Set(GOVT_SCHEMES.map(s => s.category)))];
+
+  const filteredSchemes = GOVT_SCHEMES.filter(s =>
+    (s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.category.toLowerCase().includes(searchQuery.toLowerCase())) &&
+    (category === 'All' || s.category === category)
   );
 
   const handleListenScheme = (scheme) => {
@@ -20,165 +25,142 @@ export default function GovernmentSchemes({ farmProfile, currentLang }) {
     speakText(text, currentLang);
   };
 
-  return (
-    <div style={{ padding: '0 16px 24px 16px' }}>
-      
-      {/* Top Banner */}
-      <div className="glass-panel" style={{ padding: '20px 24px', marginBottom: '20px', borderRadius: '18px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(139, 92, 246, 0.05))' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-          <div>
-            <h2 style={{ fontSize: '1.4rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Landmark size={24} style={{ color: 'var(--emerald-500)' }} />
-              Government Schemes, Subsidies & Insurance Portal
-            </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              Verified directory of central & state agricultural cash transfers, crop insurance & equipment subsidies.
-            </p>
-          </div>
-          <button className="btn btn-accent" onClick={() => handleListenScheme(selectedScheme)}>
-            <Volume2 size={18} />
-            {t.voice.listen}
-          </button>
-        </div>
-      </div>
+  const shortName = (name) => name.split('(')[0].split(' - ')[0].trim();
 
-      {/* Search & Filter */}
-      <div className="glass-card" style={{ padding: '16px', marginBottom: '20px' }}>
-        <div style={{ position: 'relative' }}>
-          <Search size={18} style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--text-muted)' }} />
+  return (
+    <div className="page">
+      <PageHeader
+        eyebrow="Government schemes"
+        title="Subsidies & support for your farm"
+        description="Central government schemes for income support, crop insurance, irrigation and equipment — with eligibility and the documents you need."
+        actions={<ListenButton onClick={() => handleListenScheme(selectedScheme)} label={t.voice.listen} />}
+      />
+
+      {/* Search & filter */}
+      <section className="card card-pad-sm">
+        <div className="input-icon">
+          <Search size={17} />
           <input
             type="text"
-            placeholder="Search scheme name or benefit (e.g. PM-KISAN, Drip Subsidy, Insurance)..."
+            placeholder="Search schemes — e.g. PM-KISAN, insurance, drip subsidy"
             className="form-control"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ paddingLeft: '38px', width: '100%' }}
+            aria-label="Search schemes"
           />
         </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: '20px' }}>
-        
-        {/* Scheme Selector List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Available Agricultural Schemes</h3>
-
-          {filteredSchemes.map((scheme) => (
+        <div className="row" style={{ gap: 8, marginTop: 12, overflowX: 'auto', paddingBottom: 2 }}>
+          {categories.map(c => (
             <button
-              key={scheme.id}
-              onClick={() => setSelectedScheme(scheme)}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                padding: '14px 16px',
-                borderRadius: '12px',
-                border: '1px solid var(--border-color)',
-                background: selectedScheme.id === scheme.id ? 'var(--bg-tertiary)' : 'var(--bg-card)',
-                cursor: 'pointer',
-                transition: 'var(--transition)',
-                textAlign: 'left'
-              }}
+              key={c}
+              className={`chip ${category === c ? 'active' : ''}`}
+              onClick={() => setCategory(c)}
+              aria-pressed={category === c}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '4px' }}>
-                <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
-                  {scheme.category}
-                </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--emerald-600)', fontWeight: 600 }}>
-                  {scheme.status}
-                </span>
-              </div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: '4px 0' }}>
-                {scheme.name}
-              </div>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                {scheme.benefit}
-              </p>
+              {c}
             </button>
           ))}
         </div>
+      </section>
 
-        {/* Scheme Detail & Application Guide */}
-        <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
-            <div>
-              <span className="badge badge-info" style={{ marginBottom: '8px' }}>
-                Official Government Program
-              </span>
-              <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', margin: '4px 0' }}>
-                {selectedScheme.name}
-              </h3>
-              <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                Category: <strong>{selectedScheme.category}</strong>
-              </span>
+      <div className="split wide-left">
+        {/* Scheme cards */}
+        <div className="stack-sm">
+          <div className="stat-label">{filteredSchemes.length} scheme{filteredSchemes.length === 1 ? '' : 's'}</div>
+
+          {filteredSchemes.length === 0 && (
+            <div className="card empty">No schemes match your search.</div>
+          )}
+
+          {filteredSchemes.map((scheme) => {
+            const active = selectedScheme.id === scheme.id;
+            return (
+              <button
+                key={scheme.id}
+                onClick={() => setSelectedScheme(scheme)}
+                className={`card card-interactive ${active ? 'is-active' : ''}`}
+                style={{
+                  textAlign: 'left',
+                  padding: 18,
+                  color: 'var(--ink)',
+                  borderColor: active ? 'var(--green)' : undefined,
+                  boxShadow: active ? 'inset 0 0 0 1px var(--green)' : undefined
+                }}
+                aria-pressed={active}
+              >
+                <div className="row-between" style={{ alignItems: 'flex-start' }}>
+                  <span className="badge badge-neutral">{scheme.category}</span>
+                  <span className="row" style={{ gap: 6, fontSize: '0.74rem', fontWeight: 600, color: 'var(--green)' }}>
+                    <span className="dot" /> {scheme.status}
+                  </span>
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '0.98rem', marginTop: 12, lineHeight: 1.35, fontFamily: 'var(--font-display)' }}>
+                  {shortName(scheme.name)}
+                </div>
+                <p className="muted" style={{ fontSize: '0.84rem', marginTop: 6, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                  {scheme.benefit}
+                </p>
+                <div className="row" style={{ gap: 4, marginTop: 12, fontSize: '0.8rem', fontWeight: 600, color: active ? 'var(--green)' : 'var(--ink-2)' }}>
+                  {active ? 'Viewing details' : 'View details'} <ChevronRight size={14} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Scheme detail */}
+        <section className="card sticky-col">
+          <div className="card-body" style={{ paddingTop: 24 }}>
+            <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
+              <div className="icon-tile lg"><Landmark size={22} /></div>
+              <div style={{ minWidth: 0 }}>
+                <div className="eyebrow" style={{ color: 'var(--muted)' }}>{selectedScheme.category}</div>
+                <h2 style={{ fontSize: '1.3rem', marginTop: 4, letterSpacing: '-0.02em' }}>{selectedScheme.name}</h2>
+                <span className="badge badge-success" style={{ marginTop: 10 }}><span className="dot" /> {selectedScheme.status}</span>
+              </div>
             </div>
+          </div>
 
+          {/* Benefits */}
+          <div className="card-body" style={{ borderTop: '1px solid var(--line)' }}>
+            <div className="fieldset-title" style={{ marginBottom: 12 }}><Gift size={13} /> Benefits</div>
+            <div className="panel-green" style={{ padding: '14px 16px', fontWeight: 600, fontSize: '0.95rem', lineHeight: 1.5 }}>
+              {selectedScheme.benefit}
+            </div>
+          </div>
+
+          {/* Eligibility */}
+          <div className="card-body" style={{ borderTop: '1px solid var(--line)' }}>
+            <div className="fieldset-title" style={{ marginBottom: 12 }}><UserCheck size={13} /> Who is eligible</div>
+            <p className="ink-2" style={{ fontSize: '0.92rem' }}>{selectedScheme.eligibility}</p>
+          </div>
+
+          {/* Documents */}
+          <div className="card-body" style={{ borderTop: '1px solid var(--line)' }}>
+            <div className="fieldset-title" style={{ marginBottom: 12 }}><FileText size={13} /> Documents to keep ready</div>
+            <ul className="check-list">
+              {selectedScheme.documentsNeeded.map((doc, idx) => (
+                <li key={idx}><CheckCircle2 size={16} />{doc}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="card-foot row wrap" style={{ gap: 10 }}>
             <a
               href={selectedScheme.link}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary"
-              style={{ textDecoration: 'none' }}
+              style={{ flex: '1 1 200px' }}
             >
-              <ExternalLink size={16} /> Direct Official Portal
+              Apply on official portal <ExternalLink size={15} />
             </a>
+            <button className="btn btn-secondary" onClick={() => handleListenScheme(selectedScheme)} style={{ flex: '0 1 auto' }}>
+              <Volume2 size={16} /> Listen
+            </button>
           </div>
-
-          {/* Scheme Benefit Highlight Box */}
-          <div style={{ padding: '16px', background: 'var(--emerald-glow)', borderRadius: '14px', border: '1px solid rgba(16, 185, 129, 0.3)', marginBottom: '20px' }}>
-            <h4 style={{ fontSize: '1rem', color: 'var(--emerald-900)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ShieldCheck size={20} /> Benefit & Subsidy Grant Breakdown:
-            </h4>
-            <p style={{ fontSize: '0.95rem', color: 'var(--emerald-800)', fontWeight: 600, margin: 0 }}>
-              {selectedScheme.benefit}
-            </p>
-          </div>
-
-          {/* Eligibility Criteria */}
-          <div style={{ marginBottom: '20px' }}>
-            <h4 style={{ fontSize: '1.05rem', color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <HelpCircle size={18} style={{ color: 'var(--sky-500)' }} />
-              Eligibility Criteria:
-            </h4>
-            <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
-              {selectedScheme.eligibility}
-            </p>
-          </div>
-
-          {/* Required Documents Checklist */}
-          <div>
-            <h4 style={{ fontSize: '1.05rem', color: 'var(--text-primary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FileText size={18} style={{ color: 'var(--emerald-500)' }} />
-              Required Document Checklist for Application:
-            </h4>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
-              {selectedScheme.documentsNeeded.map((doc, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '10px 14px',
-                    borderRadius: '10px',
-                    background: 'var(--bg-tertiary)',
-                    border: '1px solid var(--border-color)',
-                    fontSize: '0.88rem',
-                    fontWeight: 500
-                  }}
-                >
-                  <CheckCircle size={16} style={{ color: 'var(--emerald-500)', flexShrink: 0 }} />
-                  <span>{doc}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-
+        </section>
       </div>
-
     </div>
   );
 }

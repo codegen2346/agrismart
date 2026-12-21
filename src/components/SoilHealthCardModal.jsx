@@ -1,159 +1,128 @@
-import React from 'react';
-import { X, Printer, Download, CheckCircle, Sprout, ShieldCheck } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X, Printer, Sprout, ShieldCheck } from 'lucide-react';
+
+const INK = '#202820';
+const MUTED = '#737B70';
+const LINE = '#E6E2D7';
+const FOREST = '#174D35';
+
+const cell = { padding: '9px 12px', borderBottom: `1px solid ${LINE}`, textAlign: 'left' };
 
 export default function SoilHealthCardModal({ isOpen, onClose, farmProfile }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handlePrint = () => {
     window.print();
   };
 
+  const rows = [
+    ['Nitrogen (N)', `${farmProfile.npk.n} kg/ha`, 'Medium Deficit', '#B9741C'],
+    ['Phosphorus (P)', `${farmProfile.npk.p} kg/ha`, 'Medium Deficit', '#B9741C'],
+    ['Potassium (K)', `${farmProfile.npk.k} kg/ha`, 'Sufficient', '#367A50'],
+    ['Soil pH Level', `${farmProfile.npk.ph}`, 'Optimal Neutral', '#367A50']
+  ];
+
+  const doses = [
+    ['Urea (46% N)', `${Math.ceil(farmProfile.landAcres * 2)} Bags`],
+    ['DAP (18-46-0)', `${Math.ceil(farmProfile.landAcres * 1)} Bag`],
+    ['MOP (60% K₂O)', `${Math.ceil(farmProfile.landAcres * 1)} Bag`]
+  ];
+
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.7)',
-      backdropFilter: 'blur(8px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 1000,
-      padding: '16px'
-    }}>
-      <div className="glass-panel" style={{
-        width: '100%',
-        maxWidth: '680px',
-        maxHeight: '90vh',
-        overflowY: 'auto',
-        background: '#ffffff',
-        color: '#0f291e',
-        borderRadius: '16px',
-        padding: '28px',
-        position: 'relative',
-        boxShadow: 'var(--shadow-lg)'
-      }}>
-        
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label="Soil Health Card" onClick={(e) => e.stopPropagation()}>
         {/* Modal Controls (Hidden in Print) */}
-        <div className="no-print" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span className="badge badge-success">Official Soil Report</span>
-            <span style={{ fontSize: '0.85rem', color: '#6b8f7e' }}>Ready to Print / Save PDF</span>
+        <div className="no-print row-between" style={{ padding: '16px 20px', borderBottom: '1px solid var(--line)' }}>
+          <div>
+            <div style={{ fontWeight: 700 }}>Soil Health Card</div>
+            <div className="muted" style={{ fontSize: '0.8rem' }}>Ready to print or save as PDF</div>
           </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button className="btn btn-primary" onClick={handlePrint}>
-              <Printer size={16} /> Print / Save PDF
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn btn-primary btn-sm" onClick={handlePrint}>
+              <Printer size={15} /> Print / Save PDF
             </button>
-            <button
-              onClick={onClose}
-              style={{ background: '#eaf3ec', border: 'none', borderRadius: '50%', width: '32px', height: '32px', cursor: 'pointer' }}
-            >
-              <X size={18} />
+            <button className="icon-btn" onClick={onClose} aria-label="Close" style={{ width: 34, height: 34 }}>
+              <X size={17} />
             </button>
           </div>
         </div>
 
-        {/* Printable Card Area */}
-        <div id="printable-card" style={{ border: '3px double #10b981', padding: '20px', borderRadius: '12px' }}>
-          
-          {/* Card Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '2px solid #10b981', paddingBottom: '12px', marginBottom: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '40px', height: '40px', background: '#10b981', borderRadius: '8px', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Sprout size={24} />
+        {/* Printable Card Area — always light for paper */}
+        <div style={{ padding: 20, background: 'var(--surface-sunken)' }}>
+          <div id="printable-card" style={{ background: '#FFFFFF', color: INK, border: `1px solid ${LINE}`, borderRadius: 12, padding: 24 }}>
+            {/* Card Header */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, borderBottom: `2px solid ${FOREST}`, paddingBottom: 14, marginBottom: 18, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 40, height: 40, background: FOREST, borderRadius: 10, color: '#fff', display: 'grid', placeItems: 'center' }}>
+                  <Sprout size={22} />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '1.15rem', margin: 0, color: INK }}>AgriSmart Soil Health & Crop Advisory Card</h2>
+                  <span style={{ fontSize: '0.78rem', color: MUTED }}>Department of Smart Agriculture & Farmers Welfare</span>
+                </div>
               </div>
-              <div>
-                <h2 style={{ fontSize: '1.4rem', margin: 0, color: '#064e3b' }}>AgriSmart Soil Health & Crop Advisory Card</h2>
-                <span style={{ fontSize: '0.8rem', color: '#3b5e4f' }}>Department of Smart Agriculture & Farmers Welfare</span>
-              </div>
-            </div>
-
-            <div style={{ textAlign: 'right', fontSize: '0.78rem', color: '#6b8f7e' }}>
-              <div><strong>Card ID:</strong> SHC-2026-9821</div>
-              <div><strong>Date:</strong> {new Date().toLocaleDateString()}</div>
-            </div>
-          </div>
-
-          {/* Farmer Details Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', background: '#f4f8f5', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.88rem' }}>
-            <div><strong>Farmer Location:</strong> {farmProfile.locationName}</div>
-            <div><strong>Land Size:</strong> {farmProfile.landAcres} Acres</div>
-            <div><strong>Soil Type:</strong> {farmProfile.soilType.toUpperCase()}</div>
-            <div><strong>Current Season:</strong> {farmProfile.season}</div>
-          </div>
-
-          {/* Soil NPK Test Parameter Table */}
-          <h4 style={{ fontSize: '1rem', color: '#064e3b', marginBottom: '8px' }}>1. Soil Nutrient & pH Analysis</h4>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', marginBottom: '16px' }}>
-            <thead>
-              <tr style={{ background: '#eaf3ec', textAlign: 'left' }}>
-                <th style={{ padding: '8px', border: '1px solid #cce3d4' }}>Parameter</th>
-                <th style={{ padding: '8px', border: '1px solid #cce3d4' }}>Measured Value</th>
-                <th style={{ padding: '8px', border: '1px solid #cce3d4' }}>Rating Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>Nitrogen (N)</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>{farmProfile.npk.n} kg/ha</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4', color: '#d97706', fontWeight: 600 }}>Medium Deficit</td>
-              </tr>
-              <tr>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>Phosphorus (P)</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>{farmProfile.npk.p} kg/ha</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4', color: '#d97706', fontWeight: 600 }}>Medium Deficit</td>
-              </tr>
-              <tr>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>Potassium (K)</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>{farmProfile.npk.k} kg/ha</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4', color: '#059669', fontWeight: 600 }}>Sufficient</td>
-              </tr>
-              <tr>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>Soil pH Level</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4' }}>{farmProfile.npk.ph}</td>
-                <td style={{ padding: '8px', border: '1px solid #cce3d4', color: '#059669', fontWeight: 600 }}>Optimal Neutral</td>
-              </tr>
-            </tbody>
-          </table>
-
-          {/* Fertilizer Prescription Table */}
-          <h4 style={{ fontSize: '1rem', color: '#064e3b', marginBottom: '8px' }}>2. Recommended Commercial Fertilizer Dosing ({farmProfile.landAcres} Acres)</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '16px' }}>
-            <div style={{ padding: '10px', border: '1px solid #cce3d4', borderRadius: '8px', textAlign: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: '#6b8f7e' }}>Urea (46% N)</span>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#059669' }}>
-                {Math.ceil(farmProfile.landAcres * 2)} Bags
+              <div style={{ textAlign: 'right', fontSize: '0.76rem', color: MUTED, lineHeight: 1.6 }}>
+                <div><strong style={{ color: INK }}>Card ID:</strong> SHC-2026-9821</div>
+                <div><strong style={{ color: INK }}>Date:</strong> {new Date().toLocaleDateString()}</div>
               </div>
             </div>
 
-            <div style={{ padding: '10px', border: '1px solid #cce3d4', borderRadius: '8px', textAlign: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: '#6b8f7e' }}>DAP (18-46-0)</span>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0284c7' }}>
-                {Math.ceil(farmProfile.landAcres * 1)} Bag
-              </div>
+            {/* Farmer Details Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px 16px', background: '#F8F7F1', border: `1px solid ${LINE}`, padding: '12px 14px', borderRadius: 8, marginBottom: 20, fontSize: '0.86rem' }}>
+              <div><span style={{ color: MUTED }}>Farmer location:</span> <strong>{farmProfile.locationName}</strong></div>
+              <div><span style={{ color: MUTED }}>Land size:</span> <strong>{farmProfile.landAcres} Acres</strong></div>
+              <div><span style={{ color: MUTED }}>Soil type:</span> <strong>{farmProfile.soilType.toUpperCase()}</strong></div>
+              <div><span style={{ color: MUTED }}>Current season:</span> <strong>{farmProfile.season}</strong></div>
             </div>
 
-            <div style={{ padding: '10px', border: '1px solid #cce3d4', borderRadius: '8px', textAlign: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: '#6b8f7e' }}>MOP (60% K₂O)</span>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#d97706' }}>
-                {Math.ceil(farmProfile.landAcres * 1)} Bag
+            {/* Soil NPK Test Parameter Table */}
+            <h4 style={{ fontSize: '0.92rem', color: FOREST, marginBottom: 8 }}>1. Soil Nutrient & pH Analysis</h4>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', marginBottom: 20, border: `1px solid ${LINE}` }}>
+              <thead>
+                <tr style={{ background: '#F3F1EA' }}>
+                  <th style={{ ...cell, fontSize: '0.74rem', color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Parameter</th>
+                  <th style={{ ...cell, fontSize: '0.74rem', color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Measured value</th>
+                  <th style={{ ...cell, fontSize: '0.74rem', color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(([p, v, r, c]) => (
+                  <tr key={p}>
+                    <td style={cell}>{p}</td>
+                    <td style={{ ...cell, fontWeight: 600 }}>{v}</td>
+                    <td style={{ ...cell, color: c, fontWeight: 600 }}>{r}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {/* Fertilizer Prescription */}
+            <h4 style={{ fontSize: '0.92rem', color: FOREST, marginBottom: 8 }}>2. Recommended Fertilizer Dosing ({farmProfile.landAcres} Acres)</h4>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
+              {doses.map(([name, qty]) => (
+                <div key={name} style={{ padding: '12px 10px', border: `1px solid ${LINE}`, borderRadius: 8, textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.74rem', color: MUTED }}>{name}</div>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: INK, marginTop: 2 }}>{qty}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer Official Seal */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', borderTop: `1px dashed ${LINE}`, paddingTop: 12, fontSize: '0.76rem', color: MUTED }}>
+              <div>Verified by AgriSmart AI Diagnostics Engine</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#367A50', fontWeight: 700 }}>
+                <ShieldCheck size={15} /> Digitally Signed Report
               </div>
             </div>
           </div>
-
-          {/* Footer Official Seal */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px dashed #10b981', paddingTop: '10px', fontSize: '0.78rem', color: '#6b8f7e' }}>
-            <div>Verified by AgriSmart AI Diagnostics Engine</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#059669', fontWeight: 700 }}>
-              <ShieldCheck size={16} /> Digitally Signed Report
-            </div>
-          </div>
-
         </div>
-
       </div>
     </div>
   );

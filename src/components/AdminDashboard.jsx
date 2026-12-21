@@ -1,20 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  ShieldCheck, 
-  Users, 
-  AlertTriangle, 
-  TrendingUp, 
-  Cpu, 
-  Plus, 
-  Radio, 
-  CheckCircle, 
-  Search, 
-  Volume2, 
-  MapPin, 
-  DollarSign, 
-  FilePlus, 
-  Send 
-} from 'lucide-react';
+import { Users, AlertTriangle, TrendingUp, Cpu, Plus, CheckCircle, MapPin, FilePlus, Send } from 'lucide-react';
 import { speakText } from '../utils/speech';
 
 export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLang }) {
@@ -69,139 +54,92 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
     setTimeout(() => setBroadcastSent(false), 4000);
   };
 
+  const kpis = [
+    { label: 'Registered farmers', value: '1,248', icon: Users, tile: '', note: '+14% this month', badge: 'badge-success' },
+    { label: 'Disease outbreaks', value: '3 active', icon: AlertTriangle, tile: 'danger', note: '2 high severity', badge: 'badge-danger', valueClass: 'text-danger' },
+    { label: 'Mandis monitored', value: `${mandiPrices.length} APMCs`, icon: TrendingUp, tile: 'water', note: 'Live rates synced', badge: 'badge-info' },
+    { label: 'IoT sensor nodes', value: '48 online', icon: Cpu, tile: 'neutral', note: '99.4% uptime', badge: 'badge-success' }
+  ];
+
   return (
-    <div style={{ padding: '0 16px 24px 16px' }}>
-      
-      {/* Admin Top Header Banner */}
-      <div className="glass-panel" style={{ padding: '20px 24px', marginBottom: '20px', borderRadius: '18px', background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(6, 78, 59, 0.08))' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-          <div>
-            <span className="badge badge-info" style={{ marginBottom: '6px' }}>
-              Agricultural Extension Officer Portal
-            </span>
-            <h2 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px', margin: '2px 0' }}>
-              <ShieldCheck size={28} style={{ color: 'var(--sky-500)' }} />
-              AgriSmart Regional Command & Advisory Dashboard
-            </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              Real-time regional disease surveillance, Mandi price manager, and emergency farmer broadcast center.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span className="badge badge-success" style={{ padding: '6px 12px' }}>
-              <Radio size={14} className="pulse-dot" /> Regional Surveillance Active
-            </span>
-          </div>
+    <div className="page">
+      <header className="page-head">
+        <div>
+          <div className="eyebrow">Agricultural extension officer</div>
+          <h1>Regional command centre</h1>
+          <p>Disease surveillance, mandi price management and emergency broadcasts for farmers in your region.</p>
         </div>
+        <div className="page-actions">
+          <span className="badge badge-success" style={{ padding: '8px 12px' }}>
+            <span className="pulse-dot" /> Surveillance active
+          </span>
+        </div>
+      </header>
+
+      {/* KPI row */}
+      <div className="grid-4 keep-2">
+        {kpis.map((k) => {
+          const Icon = k.icon;
+          return (
+            <section key={k.label} className="card card-pad">
+              <div className="row-between">
+                <span className="stat-label">{k.label}</span>
+                <div className={`icon-tile sm ${k.tile}`}><Icon size={17} /></div>
+              </div>
+              <div className={`stat-value ${k.valueClass || ''}`} style={{ fontSize: '1.6rem', marginTop: 10 }}>{k.value}</div>
+              <span className={`badge ${k.badge}`} style={{ marginTop: 8 }}>{k.note}</span>
+            </section>
+          );
+        })}
       </div>
 
-      {/* Metric Cards Grid */}
-      <div className="grid-4" style={{ marginBottom: '20px' }}>
-        
-        <div className="glass-card" style={{ padding: '18px', borderTop: '4px solid var(--emerald-500)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Registered Farmers</span>
-            <Users size={20} style={{ color: 'var(--emerald-500)' }} />
-          </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--text-primary)', margin: '4px 0' }}>
-            1,248
-          </div>
-          <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>+14% this month</span>
-        </div>
-
-        <div className="glass-card" style={{ padding: '18px', borderTop: '4px solid var(--rose-500)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Disease Outbreak Alerts</span>
-            <AlertTriangle size={20} style={{ color: 'var(--rose-500)' }} />
-          </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--rose-600)', margin: '4px 0' }}>
-            3 Active
-          </div>
-          <span className="badge badge-danger" style={{ fontSize: '0.65rem' }}>2 High Severity</span>
-        </div>
-
-        <div className="glass-card" style={{ padding: '18px', borderTop: '4px solid var(--sky-500)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Mandis Monitored</span>
-            <TrendingUp size={20} style={{ color: 'var(--sky-500)' }} />
-          </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--sky-600)', margin: '4px 0' }}>
-            {mandiPrices.length} APMCs
-          </div>
-          <span className="badge badge-info" style={{ fontSize: '0.65rem' }}>Live Rates Synced</span>
-        </div>
-
-        <div className="glass-card" style={{ padding: '18px', borderTop: '4px solid #8b5cf6' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>IoT Telemetry Nodes</span>
-            <Cpu size={20} style={{ color: '#8b5cf6' }} />
-          </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#8b5cf6', margin: '4px 0' }}>
-            48 Online
-          </div>
-          <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>99.4% Uptime</span>
-        </div>
-
-      </div>
-
-      {/* Main Admin Content Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '20px' }}>
-        
-        {/* Left Column: Outbreak Surveillance Radar & Farmer Directory */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          
-          {/* Outbreak Surveillance Radar Table */}
-          <div className="glass-card" style={{ padding: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-              <h3 style={{ fontSize: '1.15rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <AlertTriangle size={20} style={{ color: 'var(--rose-500)' }} />
-                Regional Disease Outbreak Surveillance Radar
-              </h3>
-
+      <div className="split-aside">
+        <div className="stack">
+          {/* Outbreak surveillance */}
+          <section className="card">
+            <div className="card-head" style={{ flexWrap: 'wrap' }}>
+              <h3><AlertTriangle size={18} style={{ color: 'var(--danger)' }} /> Disease outbreak surveillance</h3>
               {broadcastSent && (
-                <span className="badge badge-success" style={{ padding: '6px 12px' }}>
-                  <CheckCircle size={14} /> Emergency SMS & Audio Advisory Broadcasted!
+                <span className="badge badge-success">
+                  <CheckCircle size={13} /> SMS & voice advisory broadcast sent
                 </span>
               )}
             </div>
-
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+            <div className="table-wrap">
+              <table className="table">
                 <thead>
-                  <tr style={{ background: 'var(--bg-tertiary)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
-                    <th style={{ padding: '10px' }}>Disease / Crop</th>
-                    <th style={{ padding: '10px' }}>Affected District</th>
-                    <th style={{ padding: '10px' }}>Severity</th>
-                    <th style={{ padding: '10px' }}>Cases</th>
-                    <th style={{ padding: '10px' }}>Action Broadcast</th>
+                  <tr>
+                    <th>Disease / crop</th>
+                    <th>District</th>
+                    <th>Severity</th>
+                    <th className="num">Cases</th>
+                    <th className="num">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {outbreaks.map((ob) => (
-                    <tr key={ob.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '10px', fontWeight: 600 }}>
-                        {ob.disease}
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{ob.crop}</div>
+                    <tr key={ob.id}>
+                      <td>
+                        <div className="cell-main">{ob.disease}</div>
+                        <div className="cell-sub">{ob.crop} · {ob.status}</div>
                       </td>
-                      <td style={{ padding: '10px' }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <MapPin size={14} style={{ color: 'var(--emerald-500)' }} /> {ob.region}
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span className="row" style={{ gap: 5 }}>
+                          <MapPin size={13} className="muted" /> {ob.region}
                         </span>
                       </td>
-                      <td style={{ padding: '10px' }}>
+                      <td>
                         <span className={`badge ${ob.severity === 'High' ? 'badge-danger' : 'badge-warning'}`}>
                           {ob.severity}
                         </span>
                       </td>
-                      <td style={{ padding: '10px', fontWeight: 700 }}>{ob.reportedCases} Farms</td>
-                      <td style={{ padding: '10px' }}>
+                      <td className="num"><strong>{ob.reportedCases}</strong> <span className="muted">farms</span></td>
+                      <td className="num">
                         <button
-                          className="btn btn-outline"
+                          className="btn btn-secondary btn-sm"
                           onClick={() => handleBroadcastAlert(ob.disease, ob.region)}
-                          style={{ padding: '4px 10px', fontSize: '0.75rem' }}
                         >
-                          <Send size={12} /> Broadcast Alert
+                          <Send size={13} /> Broadcast
                         </button>
                       </td>
                     </tr>
@@ -209,152 +147,146 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
 
-          {/* Registered Farmers Directory */}
-          <div className="glass-card" style={{ padding: '20px' }}>
-            <h3 style={{ fontSize: '1.15rem', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Users size={20} style={{ color: 'var(--emerald-500)' }} />
-              Registered Regional Farmer Directory
-            </h3>
-
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+          {/* Farmer directory */}
+          <section className="card">
+            <div className="card-head">
+              <h3><Users size={18} /> Registered farmers</h3>
+              <span className="sub">{farmers.length} shown</span>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
                 <thead>
-                  <tr style={{ background: 'var(--bg-tertiary)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
-                    <th style={{ padding: '10px' }}>Farmer ID / Name</th>
-                    <th style={{ padding: '10px' }}>Location</th>
-                    <th style={{ padding: '10px' }}>Land Size</th>
-                    <th style={{ padding: '10px' }}>Soil Type</th>
-                    <th style={{ padding: '10px' }}>Primary Crop</th>
+                  <tr>
+                    <th>Farmer</th>
+                    <th>Location</th>
+                    <th className="num">Land</th>
+                    <th>Soil</th>
+                    <th>Primary crop</th>
                   </tr>
                 </thead>
                 <tbody>
                   {farmers.map((f) => (
-                    <tr key={f.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '10px', fontWeight: 600 }}>
-                        {f.name}
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{f.id} • {f.phone}</div>
+                    <tr key={f.id}>
+                      <td>
+                        <div className="cell-main">{f.name}</div>
+                        <div className="cell-sub">{f.id} · {f.phone}</div>
                       </td>
-                      <td style={{ padding: '10px' }}>{f.location}</td>
-                      <td style={{ padding: '10px', fontWeight: 700 }}>{f.acres} Acres</td>
-                      <td style={{ padding: '10px' }}>{f.soil}</td>
-                      <td style={{ padding: '10px' }}>
-                        <span className="badge badge-success">{f.mainCrop}</span>
-                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{f.location}</td>
+                      <td className="num">{f.acres} ac</td>
+                      <td className="muted" style={{ whiteSpace: 'nowrap' }}>{f.soil}</td>
+                      <td><span className="badge badge-neutral">{f.mainCrop}</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
-
+          </section>
         </div>
 
-        {/* Right Column: Mandi Price Control & Advisory Publisher Form */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          
-          {/* Admin Live Mandi Price Update Control */}
-          <div className="glass-panel" style={{ padding: '20px', borderRadius: '18px' }}>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <TrendingUp size={20} style={{ color: 'var(--sky-500)' }} />
-              Update / Add Live Mandi Commodity Rate
-            </h3>
-
+        <aside className="stack">
+          {/* Mandi price control */}
+          <section className="card">
+            <div className="card-head">
+              <h3><TrendingUp size={18} /> Publish mandi rate</h3>
+            </div>
             <form onSubmit={handleAddMandiPrice}>
-              <div className="form-group">
-                <label className="form-label">Commodity / Crop:</label>
-                <select
-                  className="form-select"
-                  value={newCrop}
-                  onChange={(e) => setNewCrop(e.target.value)}
-                >
-                  <option value="Wheat (गेहूं)">Wheat (गेहूं)</option>
-                  <option value="Paddy Dhan (धान)">Paddy Dhan (धान)</option>
-                  <option value="Bt Cotton (कपास)">Bt Cotton (कपास)</option>
-                  <option value="Tomato (टमाटर)">Tomato (टमाटर)</option>
-                  <option value="Soyabean (सोयाबीन)">Soyabean (सोयाबीन)</option>
-                  <option value="Mustard (सरसों)">Mustard (सरसों)</option>
-                  <option value="Potato (आलू)">Potato (आलू)</option>
-                </select>
-              </div>
+              <div className="card-body">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ad-crop">Commodity</label>
+                  <select
+                    id="ad-crop"
+                    className="form-select"
+                    value={newCrop}
+                    onChange={(e) => setNewCrop(e.target.value)}
+                  >
+                    <option value="Wheat (गेहूं)">Wheat (गेहूं)</option>
+                    <option value="Paddy Dhan (धान)">Paddy Dhan (धान)</option>
+                    <option value="Bt Cotton (कपास)">Bt Cotton (कपास)</option>
+                    <option value="Tomato (टमाटर)">Tomato (टमाटर)</option>
+                    <option value="Soyabean (सोयाबीन)">Soyabean (सोयाबीन)</option>
+                    <option value="Mustard (सरसों)">Mustard (सरसों)</option>
+                    <option value="Potato (आलू)">Potato (आलू)</option>
+                  </select>
+                </div>
 
-              <div className="form-group">
-                <label className="form-label">APMC Mandi Name:</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Ludhiana Grain Market"
-                  className="form-control"
-                  value={newMandi}
-                  onChange={(e) => setNewMandi(e.target.value)}
-                />
-              </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ad-mandi">APMC mandi name</label>
+                  <input
+                    id="ad-mandi"
+                    type="text"
+                    required
+                    placeholder="e.g. Ludhiana Grain Market"
+                    className="form-control"
+                    value={newMandi}
+                    onChange={(e) => setNewMandi(e.target.value)}
+                  />
+                </div>
 
-              <div className="form-group">
-                <label className="form-label">State:</label>
-                <select
-                  className="form-select"
-                  value={newState}
-                  onChange={(e) => setNewState(e.target.value)}
-                >
-                  <option value="Punjab">Punjab</option>
-                  <option value="Haryana">Haryana</option>
-                  <option value="Gujarat">Gujarat</option>
-                  <option value="Madhya Pradesh">Madhya Pradesh</option>
-                  <option value="Rajasthan">Rajasthan</option>
-                  <option value="Uttar Pradesh">Uttar Pradesh</option>
-                </select>
-              </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ad-state">State</label>
+                  <select
+                    id="ad-state"
+                    className="form-select"
+                    value={newState}
+                    onChange={(e) => setNewState(e.target.value)}
+                  >
+                    <option value="Punjab">Punjab</option>
+                    <option value="Haryana">Haryana</option>
+                    <option value="Gujarat">Gujarat</option>
+                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  </select>
+                </div>
 
-              <div className="form-group">
-                <label className="form-label">Modal Wholesale Price (₹ / Qtl):</label>
-                <input
-                  type="number"
-                  required
-                  min="500"
-                  max="20000"
-                  className="form-control"
-                  value={newModalPrice}
-                  onChange={(e) => setNewModalPrice(e.target.value)}
-                />
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ad-price">Modal price</label>
+                  <div className="input-suffix">
+                    <input
+                      id="ad-price"
+                      type="number"
+                      required
+                      min="500"
+                      max="20000"
+                      className="form-control"
+                      value={newModalPrice}
+                      onChange={(e) => setNewModalPrice(e.target.value)}
+                    />
+                    <span>₹ / qtl</span>
+                  </div>
+                </div>
               </div>
-
-              <button
-                type="submit"
-                className="btn btn-primary"
-                style={{ width: '100%', padding: '10px', marginTop: '6px' }}
-              >
-                <Plus size={16} /> Publish Updated Mandi Rate
-              </button>
+              <div className="card-foot">
+                <button type="submit" className="btn btn-primary btn-block">
+                  <Plus size={16} /> Publish rate
+                </button>
+              </div>
             </form>
-          </div>
+          </section>
 
-          {/* Quick Advisory Publisher */}
-          <div className="glass-card" style={{ padding: '18px', background: 'var(--bg-tertiary)' }}>
-            <h4 style={{ fontSize: '0.98rem', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <FilePlus size={16} style={{ color: 'var(--emerald-600)' }} />
-              Publish Weather Advisory / Subsidy Notice
-            </h4>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-              Directly post emergency weather warnings or government scheme notifications to all farmer app instances.
+          {/* Advisory publisher */}
+          <section className="card card-pad">
+            <div className="row" style={{ gap: 10 }}>
+              <div className="icon-tile sm orange"><FilePlus size={17} /></div>
+              <h3 style={{ fontSize: '0.98rem' }}>Publish advisory</h3>
+            </div>
+            <p className="muted" style={{ fontSize: '0.84rem', margin: '10px 0 14px' }}>
+              Send weather warnings or scheme notices straight to every farmer’s app.
             </p>
             <button
-              className="btn btn-secondary"
+              className="btn btn-secondary btn-block"
               onClick={() => {
                 speakText('Emergency Advisory published: Frost warning issued for Rabi crops in Northern Plains.', currentLang);
                 alert('Advisory published to farmer app live feed!');
               }}
-              style={{ width: '100%', fontSize: '0.85rem' }}
             >
-              Broadcast Cold Wave Advisory
+              Broadcast cold wave advisory
             </button>
-          </div>
-
-        </div>
-
+          </section>
+        </aside>
       </div>
-
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Compass, Volume2, Sparkles, TrendingUp, Award, Droplet, SunMedium, CheckCircle, Info } from 'lucide-react';
-import { CROPS_DATA } from '../data/agriData';
+import { Award, FlaskConical, CloudSun, TrendingUp, MapPin, ListOrdered } from 'lucide-react';
+import { CROPS_DATA, SOIL_TYPES } from '../data/agriData';
 import { TRANSLATIONS } from '../utils/translations';
-import { speakText, stopSpeech } from '../utils/speech';
+import { speakText } from '../utils/speech';
 import confetti from 'canvas-confetti';
 import { Bar } from 'react-chartjs-2';
 import {
@@ -14,8 +14,25 @@ import {
   Tooltip,
   Legend
 } from 'chart.js';
+import { PageHeader, ListenButton, CropMark, rangeFill, chartOptions, CHART_COLORS } from './ui';
+import cropPhoto from '../assets/photos/maize-rows.jpg';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+
+function SliderField({ label, value, unit, min, max, step = 1, onChange, status }) {
+  return (
+    <div className="field">
+      <div className="field-row">
+        <span className="form-label">{label}</span>
+        <span className="field-value" style={status ? { color: status.color } : undefined}>
+          {value}{unit ? ` ${unit}` : ''}{status ? ` · ${status.text}` : ''}
+        </span>
+      </div>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={onChange} style={rangeFill(value, min, max)} aria-label={label} />
+      <div className="range-scale"><span>{min}</span><span>{max}</span></div>
+    </div>
+  );
+}
 
 export default function CropRecommendation({ farmProfile, currentLang }) {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
@@ -24,7 +41,7 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
   const [npk, setNpk] = useState(farmProfile.npk || { n: 110, p: 55, k: 45, ph: 6.8 });
   const [rainfall, setRainfall] = useState(750);
   const [temperature, setTemperature] = useState(26);
-  const [isSpeakingState, setIsSpeakingState] = useState(false);
+  const [, setIsSpeakingState] = useState(false);
 
   // Recommendation Scoring Engine
   const recommendedCrops = useMemo(() => {
@@ -86,7 +103,7 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
     setIsSpeakingState(true);
     const summary = `Based on your soil and climate data, our top AI recommendation is ${topCrop.name} with a ${topCrop.matchPct}% match score. Expected net profit for your ${farmProfile.landAcres} acres is ₹${topCrop.netProfit.toLocaleString()}.`;
     speakText(summary, currentLang);
-    confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 } });
+    confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 }, colors: ['#174D35', '#367A50', '#E69A38', '#E8E1D3'] });
   };
 
   // Chart data setup
@@ -94,262 +111,209 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
     labels: recommendedCrops.slice(0, 5).map(c => c.name),
     datasets: [
       {
-        label: 'Net Profit (₹ per Acre)',
+        label: 'Net profit per acre',
         data: recommendedCrops.slice(0, 5).map(c => c.profitPerAcre),
-        backgroundColor: 'rgba(16, 185, 129, 0.75)',
-        borderColor: '#10b981',
-        borderWidth: 1.5,
-        borderRadius: 8
+        backgroundColor: CHART_COLORS.green,
+        borderRadius: 6,
+        maxBarThickness: 34
       },
       {
-        label: 'Input Cost (₹ per Acre)',
+        label: 'Input cost per acre',
         data: recommendedCrops.slice(0, 5).map(c => c.inputCostPerAcre),
-        backgroundColor: 'rgba(245, 158, 11, 0.65)',
-        borderColor: '#f59e0b',
-        borderWidth: 1.5,
-        borderRadius: 8
+        backgroundColor: CHART_COLORS.beige,
+        borderRadius: 6,
+        maxBarThickness: 34
       }
     ]
   };
 
+  const soilName = SOIL_TYPES.find(s => s.id === farmProfile.soilType)?.name || farmProfile.soilType;
+  const phStatus = npk.ph < 6
+    ? { text: 'Acidic', color: 'var(--orange-700)' }
+    : npk.ph > 7.5
+      ? { text: 'Alkaline', color: 'var(--orange-700)' }
+      : { text: 'Optimal', color: 'var(--green)' };
+
+  const matchTone = (pct) => (pct >= 80 ? 'badge-success' : pct >= 65 ? 'badge-warning' : 'badge-danger');
+
   return (
-    <div style={{ padding: '0 16px 24px 16px' }}>
-      
-      {/* Top Banner */}
-      <div className="glass-panel" style={{ padding: '20px 24px', marginBottom: '20px', borderRadius: '18px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 78, 59, 0.05))' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-          <div>
-            <h2 style={{ fontSize: '1.4rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Compass size={24} style={{ color: 'var(--emerald-500)' }} />
-              Intelligent Crop Recommendation Engine
-            </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              Real-time multi-variable scoring matching soil NPK, pH, rainfall, temperature & market profitability.
-            </p>
-          </div>
-          <button className="btn btn-accent" onClick={handleListenSpeech}>
-            <Volume2 size={18} />
-            {t.voice.listen}
-          </button>
-        </div>
-      </div>
+    <div className="page">
+      <PageHeader
+        eyebrow="Crop recommendation"
+        title="What should you grow this season?"
+        description="Adjust your soil test and climate values. Crops are ranked instantly by soil, season, temperature and expected profit."
+        actions={<ListenButton onClick={handleListenSpeech} label={t.voice.listen} />}
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '20px' }} className="grid-responsive">
-        
+      <div className="split">
         {/* Soil & Weather Input Controls */}
-        <div className="glass-card" style={{ padding: '20px' }}>
-          <h3 style={{ fontSize: '1.1rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={18} style={{ color: 'var(--emerald-500)' }} />
-            Soil & Climate Parameters
-          </h3>
-
-          <div className="form-group">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="form-label">Nitrogen (N):</span>
-              <strong style={{ color: 'var(--emerald-600)' }}>{npk.n} kg/ha</strong>
-            </div>
-            <input
-              type="range"
-              min="10"
-              max="200"
-              value={npk.n}
-              onChange={(e) => setNpk({ ...npk, n: parseInt(e.target.value) })}
-            />
+        <aside className="card sticky-col">
+          <div className="card-head">
+            <h3>Your field conditions</h3>
           </div>
 
-          <div className="form-group">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="form-label">Phosphorus (P):</span>
-              <strong style={{ color: 'var(--emerald-600)' }}>{npk.p} kg/ha</strong>
+          <div className="card-body">
+            <div className="panel-sunken" style={{ padding: '12px 14px', marginBottom: 22, fontSize: '0.82rem' }}>
+              <div className="row" style={{ gap: 6, color: 'var(--muted)', marginBottom: 4 }}>
+                <MapPin size={13} /> From your farm profile
+              </div>
+              <div style={{ color: 'var(--ink)', fontWeight: 600 }}>
+                {soilName} · {farmProfile.season} · {farmProfile.landAcres} acres
+              </div>
             </div>
-            <input
-              type="range"
-              min="10"
-              max="150"
-              value={npk.p}
-              onChange={(e) => setNpk({ ...npk, p: parseInt(e.target.value) })}
-            />
-          </div>
 
-          <div className="form-group">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="form-label">Potassium (K):</span>
-              <strong style={{ color: 'var(--emerald-600)' }}>{npk.k} kg/ha</strong>
+            <div className="fieldset">
+              <div className="fieldset-title"><FlaskConical size={13} /> Soil information</div>
+              <SliderField label="Nitrogen (N)" value={npk.n} unit="kg/ha" min={10} max={200}
+                onChange={(e) => setNpk({ ...npk, n: parseInt(e.target.value) })} />
+              <SliderField label="Phosphorus (P)" value={npk.p} unit="kg/ha" min={10} max={150}
+                onChange={(e) => setNpk({ ...npk, p: parseInt(e.target.value) })} />
+              <SliderField label="Potassium (K)" value={npk.k} unit="kg/ha" min={10} max={150}
+                onChange={(e) => setNpk({ ...npk, k: parseInt(e.target.value) })} />
+              <SliderField label="Soil pH" value={npk.ph} min={4.5} max={9.0} step={0.1} status={phStatus}
+                onChange={(e) => setNpk({ ...npk, ph: parseFloat(e.target.value) })} />
             </div>
-            <input
-              type="range"
-              min="10"
-              max="150"
-              value={npk.k}
-              onChange={(e) => setNpk({ ...npk, k: parseInt(e.target.value) })}
-            />
-          </div>
 
-          <div className="form-group">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="form-label">Soil pH Level:</span>
-              <strong style={{ color: npk.ph < 6 || npk.ph > 7.5 ? 'var(--amber-600)' : 'var(--emerald-600)' }}>
-                {npk.ph} {npk.ph < 6 ? '(Acidic)' : npk.ph > 7.5 ? '(Alkaline)' : '(Optimal)'}
-              </strong>
+            <div className="fieldset">
+              <div className="fieldset-title"><CloudSun size={13} /> Weather information</div>
+              <SliderField label="Annual rainfall" value={rainfall} unit="mm" min={300} max={2000} step={50}
+                onChange={(e) => setRainfall(parseInt(e.target.value))} />
+              <SliderField label="Average temperature" value={`${temperature}`} unit="°C" min={10} max={45}
+                onChange={(e) => setTemperature(parseInt(e.target.value))} />
             </div>
-            <input
-              type="range"
-              min="4.5"
-              max="9.0"
-              step="0.1"
-              value={npk.ph}
-              onChange={(e) => setNpk({ ...npk, ph: parseFloat(e.target.value) })}
-            />
           </div>
-
-          <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '14px 0' }} />
-
-          <div className="form-group">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="form-label">Annual Rainfall:</span>
-              <strong>{rainfall} mm</strong>
-            </div>
-            <input
-              type="range"
-              min="300"
-              max="2000"
-              step="50"
-              value={rainfall}
-              onChange={(e) => setRainfall(parseInt(e.target.value))}
-            />
-          </div>
-
-          <div className="form-group">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="form-label">Avg Temperature:</span>
-              <strong>{temperature}°C</strong>
-            </div>
-            <input
-              type="range"
-              min="10"
-              max="45"
-              value={temperature}
-              onChange={(e) => setTemperature(parseInt(e.target.value))}
-            />
-          </div>
-        </div>
+        </aside>
 
         {/* Results Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          
-          {/* Top Recommendation Highlight Banner */}
+        <div className="stack">
+          {/* Top Recommendation */}
           {topCrop && (
-            <div className="glass-panel" style={{ padding: '20px', borderRadius: '16px', borderLeft: '6px solid var(--emerald-500)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <span style={{ fontSize: '3rem' }}>{topCrop.icon}</span>
-                  <div>
-                    <span className="badge badge-success" style={{ marginBottom: '4px' }}>
-                      <Award size={14} /> #1 Recommended Match
-                    </span>
-                    <h3 style={{ fontSize: '1.5rem', margin: '2px 0' }}>
-                      {topCrop.name} ({topCrop.hindiName})
-                    </h3>
-                    <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                      {topCrop.description}
-                    </p>
-                  </div>
+            <section className="card" style={{ overflow: 'hidden' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 200px) minmax(0, 1fr)' }} className="top-pick">
+                <div className="hide-sm" style={{ position: 'relative', background: 'var(--forest)' }}>
+                  <img src={cropPhoto} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--emerald-500)' }}>
-                    {topCrop.matchPct}%
+                <div style={{ padding: '22px 24px' }}>
+                  <div className="row-between wrap" style={{ alignItems: 'flex-start' }}>
+                    <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
+                      <CropMark name={topCrop.name} size="lg" />
+                      <div>
+                        <span className="badge badge-success"><Award size={13} /> Best match for your farm</span>
+                        <h2 style={{ fontSize: '1.45rem', marginTop: 8, letterSpacing: '-0.02em' }}>{topCrop.name}</h2>
+                        <div className="muted" style={{ fontSize: '0.88rem' }}>{topCrop.hindiName} · {topCrop.category} · {topCrop.durationDays} days</div>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="stat-hero text-green">{topCrop.matchPct}%</div>
+                      <div className="stat-label">Suitability</div>
+                    </div>
                   </div>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Suitability Index</span>
+                  <p className="ink-2" style={{ fontSize: '0.9rem', marginTop: 14, maxWidth: 560 }}>{topCrop.description}</p>
+                </div>
+              </div>
+
+              <div className="metric-row">
+                <div>
+                  <div className="stat-label">{t.common.yield}</div>
+                  <div className="stat-value" style={{ fontSize: '1.2rem' }}>{topCrop.totalYieldQtl} <small>qtl</small></div>
+                  <div className="stat-sub">{topCrop.avgYieldPerAcre} qtl per acre</div>
+                </div>
+                <div>
+                  <div className="stat-label">{t.common.price}</div>
+                  <div className="stat-value" style={{ fontSize: '1.2rem' }}>₹{topCrop.marketPricePerQtl.toLocaleString()} <small>/qtl</small></div>
+                  <div className="stat-sub">Current mandi average</div>
+                </div>
+                <div>
+                  <div className="stat-label">{t.common.roi}</div>
+                  <div className="stat-value text-green" style={{ fontSize: '1.2rem' }}>₹{topCrop.netProfit.toLocaleString()}</div>
+                  <div className="stat-sub">For {farmProfile.landAcres} acres</div>
+                </div>
+                <div>
+                  <div className="stat-label">Water need</div>
+                  <div className="stat-value" style={{ fontSize: '1.05rem' }}>{topCrop.waterRequirement.split(' (')[0]}</div>
+                  <div className="stat-sub">{(topCrop.waterRequirement.match(/\((.*)\)/) || [])[1] || ''}</div>
                 </div>
               </div>
 
-              {/* Metric Highlights */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginTop: '16px', paddingTop: '14px', borderTop: '1px dashed var(--border-color)' }}>
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t.common.yield}</span>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {topCrop.totalYieldQtl} Qtl <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>({topCrop.avgYieldPerAcre} Qtl/acre)</span>
-                  </div>
+              {topCrop.companionCrops && (
+                <div className="card-foot">
+                  Good companions: <strong style={{ color: 'var(--ink-2)' }}>{topCrop.companionCrops.join(', ')}</strong>
                 </div>
-
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t.common.price}</span>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--emerald-600)' }}>
-                    ₹{topCrop.marketPricePerQtl.toLocaleString()} / Qtl
-                  </div>
-                </div>
-
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t.common.roi} ({farmProfile.landAcres} Acres)</span>
-                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--emerald-600)' }}>
-                    ₹{topCrop.netProfit.toLocaleString()}
-                  </div>
-                </div>
-              </div>
-            </div>
+              )}
+            </section>
           )}
 
           {/* Profit & Cost Comparison Chart */}
-          <div className="glass-card" style={{ padding: '20px' }}>
-            <h4 style={{ fontSize: '1.05rem', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <TrendingUp size={18} style={{ color: 'var(--emerald-500)' }} />
-              Economic ROI Comparison (Per Acre)
-            </h4>
-            <div style={{ height: '220px' }}>
-              <Bar 
-                data={chartData} 
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: { legend: { position: 'top' } }
-                }} 
-              />
+          <section className="card">
+            <div className="card-head">
+              <h3><TrendingUp size={18} /> Profit vs cost — top 5 crops</h3>
+              <span className="sub">₹ per acre</span>
             </div>
-          </div>
-
-          {/* Full Crop Ranked Grid */}
-          <div>
-            <h4 style={{ fontSize: '1.1rem', marginBottom: '14px' }}>All Crop Suitability Rankings</h4>
-            <div className="grid-2">
-              {recommendedCrops.map((crop, idx) => (
-                <div key={crop.id} className="glass-card" style={{ padding: '16px', position: 'relative' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '2rem' }}>{crop.icon}</span>
-                      <div>
-                        <h4 style={{ fontSize: '1.1rem', margin: 0 }}>{crop.name}</h4>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{crop.category} • {crop.season}</span>
-                      </div>
-                    </div>
-                    <span className={`badge ${crop.matchPct >= 80 ? 'badge-success' : crop.matchPct >= 65 ? 'badge-warning' : 'badge-danger'}`}>
-                      {crop.matchPct}% Match
-                    </span>
-                  </div>
-
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-color)' }}>
-                    <div>
-                      <span>Duration: <strong>{crop.durationDays} days</strong></span>
-                    </div>
-                    <div>
-                      <span>Yield: <strong>{crop.avgYieldPerAcre} Qtl/acre</strong></span>
-                    </div>
-                    <div>
-                      <span>Mandi Rate: <strong>₹{crop.marketPricePerQtl}</strong></span>
-                    </div>
-                    <div>
-                      <span>Net Profit: <strong style={{ color: 'var(--emerald-600)' }}>₹{Math.round(crop.profitPerAcre).toLocaleString()}/ac</strong></span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <div className="card-body">
+              <div style={{ height: 240 }}>
+                <Bar data={chartData} options={chartOptions({ money: true })} />
+              </div>
             </div>
-          </div>
+          </section>
 
+          {/* Full Crop Ranked Table */}
+          <section className="card">
+            <div className="card-head">
+              <h3><ListOrdered size={18} /> All crops ranked</h3>
+              <span className="sub">{recommendedCrops.length} crops</span>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th style={{ width: 40 }}>#</th>
+                    <th>Crop</th>
+                    <th style={{ minWidth: 140 }}>Match</th>
+                    <th className="num hide-sm">Duration</th>
+                    <th className="num hide-sm">Yield/acre</th>
+                    <th className="num">Profit/acre</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recommendedCrops.map((crop, idx) => (
+                    <tr key={crop.id}>
+                      <td className="muted tnum">{idx + 1}</td>
+                      <td>
+                        <div className="row" style={{ gap: 12 }}>
+                          <CropMark name={crop.name} />
+                          <div>
+                            <div className="cell-main">{crop.name}</div>
+                            <div className="cell-sub">{crop.category} · {crop.season}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="row" style={{ gap: 10 }}>
+                          <div className="meter" style={{ flex: 1, minWidth: 60 }}>
+                            <span style={{
+                              width: `${crop.matchPct}%`,
+                              background: crop.matchPct >= 80 ? 'var(--green)' : crop.matchPct >= 65 ? 'var(--orange)' : 'var(--danger)'
+                            }} />
+                          </div>
+                          <span className={`badge ${matchTone(crop.matchPct)}`}>{crop.matchPct}%</span>
+                        </div>
+                      </td>
+                      <td className="num hide-sm">{crop.durationDays} d</td>
+                      <td className="num hide-sm">{crop.avgYieldPerAcre} qtl</td>
+                      <td className="num">
+                        <strong className={crop.profitPerAcre >= 0 ? 'text-green' : 'text-danger'}>
+                          ₹{Math.round(crop.profitPerAcre).toLocaleString()}
+                        </strong>
+                        <div className="cell-sub">@ ₹{crop.marketPricePerQtl}/qtl</div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
-
       </div>
-
     </div>
   );
 }

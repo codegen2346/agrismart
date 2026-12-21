@@ -1,14 +1,46 @@
-import React, { useState } from 'react';
-import { Sprout, Sun, Moon, Globe, Mic, Volume2, Search, Check, Sparkles, User, LogOut, ShieldCheck, LogIn } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Sprout, Sun, Moon, Globe, Mic, Volume2, MapPin, LogOut, ShieldCheck, Settings, ChevronDown, X } from 'lucide-react';
 import { LANGUAGES, TRANSLATIONS } from '../utils/translations';
 import { startListening, speakText } from '../utils/speech';
 import { useAuth } from '../context/AuthContext';
+import { findNavItem } from './Navigation';
 
-export default function Header({ currentLang, setLang, darkMode, setDarkMode, farmProfile, onVoiceSearch }) {
+const initials = (name = '') =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+
+export default function Header({
+  currentLang,
+  setLang,
+  darkMode,
+  setDarkMode,
+  farmProfile,
+  onVoiceSearch,
+  activeTab,
+  onOpenSettings
+}) {
   const { currentUser, logout } = useAuth();
   const [isListening, setIsListening] = useState(false);
   const [voiceQuery, setVoiceQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+
+  const current = findNavItem(activeTab, currentLang);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [menuOpen]);
 
   const handleVoiceListen = () => {
     setIsListening(true);
@@ -27,150 +59,115 @@ export default function Header({ currentLang, setLang, darkMode, setDarkMode, fa
     );
   };
 
+  const shortLocation = (farmProfile?.locationName || 'Ludhiana, Punjab').split('(')[0].trim();
+  const isAdmin = currentUser?.role === 'admin';
+
   return (
-    <header className="glass-panel" style={{ margin: '16px 16px 8px 16px', padding: '14px 24px', borderRadius: '16px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-        
-        {/* Brand & Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{
-            width: '48px',
-            height: '48px',
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, #10b981, #047857)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 16px rgba(16, 185, 129, 0.3)',
-            color: '#ffffff'
-          }}>
-            <Sprout size={28} />
+    <>
+      <header className="topbar">
+        {/* Mobile brand */}
+        <div className="topbar-mobile-brand">
+          <div className="brand-mark" style={{ background: 'var(--forest)', color: '#fff', width: 34, height: 34 }}>
+            <Sprout size={18} />
           </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h1 style={{ fontSize: '1.6rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>
-                {t.appName}
-              </h1>
-              <span className="badge badge-success" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Sparkles size={12} /> AI Advisory
-              </span>
-            </div>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, fontWeight: 500 }}>
-              {t.tagline}
-            </p>
-          </div>
+          <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.08rem', letterSpacing: '-0.02em' }}>{t.appName}</strong>
         </div>
 
-        {/* Live Weather Ticker */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          padding: '6px 14px',
-          background: 'var(--bg-tertiary)',
-          borderRadius: '24px',
-          border: '1px solid var(--border-color)',
-          fontSize: '0.85rem'
-        }}>
-          <Sun size={18} style={{ color: '#f59e0b' }} />
-          <span><strong>{farmProfile?.locationName || 'Ludhiana, Punjab'}</strong>: 27°C, Clear</span>
-          <span style={{ color: 'var(--text-muted)' }}>|</span>
-          <span className="badge badge-info" style={{ padding: '2px 8px' }}>Humidity 62%</span>
+        {/* Desktop page title */}
+        <div className="topbar-title">
+          <div className="crumb">{isAdmin ? 'Extension Officer Portal' : t.appName}</div>
+          <div className="here">{isAdmin ? 'Regional Command Centre' : current?.label || 'Dashboard'}</div>
         </div>
 
-        {/* Action Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          
-          {/* User Auth Profile Pill / Sign Out Button */}
-          {currentUser && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '6px 12px',
-                background: 'var(--bg-tertiary)',
-                borderRadius: '20px',
-                border: '1px solid var(--border-color)',
-                fontSize: '0.85rem'
-              }}>
-                {currentUser.role === 'admin' ? (
-                  <ShieldCheck size={18} style={{ color: 'var(--sky-500)' }} />
-                ) : (
-                  <User size={18} style={{ color: 'var(--emerald-500)' }} />
-                )}
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.85rem', lineHeight: 1.1 }}>{currentUser.name}</div>
-                  <span style={{ fontSize: '0.7rem', color: currentUser.role === 'admin' ? 'var(--sky-600)' : 'var(--emerald-600)', fontWeight: 600 }}>
-                    {currentUser.role === 'admin' ? 'Agri Officer' : 'Farmer'}
-                  </span>
-                </div>
-              </div>
-
-              <button
-                className="btn btn-secondary"
-                onClick={logout}
-                title="Sign Out to Entry Page"
-                style={{ padding: '6px 10px', fontSize: '0.8rem' }}
-              >
-                <LogOut size={15} /> Sign Out
-              </button>
-            </div>
+        <div className="topbar-actions">
+          {!isAdmin && farmProfile && (
+            <button className="farm-pill" onClick={onOpenSettings} title="Edit farm details">
+              <MapPin size={15} style={{ color: 'var(--green)', flexShrink: 0 }} />
+              <span className="loc">{shortLocation}</span>
+              <span className="dot" />
+              <span>{farmProfile.season}</span>
+              <span className="dot" />
+              <span className="tnum">{farmProfile.landAcres} ac</span>
+            </button>
           )}
 
-          {/* Voice Search Button */}
-          <button 
-            className={`btn ${isListening ? 'btn-accent' : 'btn-secondary'}`}
-            onClick={handleVoiceListen}
-            title={t.voice.voiceSearch}
-          >
-            <Mic size={18} className={isListening ? 'pulse-dot' : ''} />
-          </button>
-
-          {/* Language Selector */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <Globe size={18} style={{ position: 'absolute', left: '10px', color: 'var(--emerald-600)', pointerEvents: 'none' }} />
-            <select
-              className="form-select"
-              value={currentLang}
-              onChange={(e) => setLang(e.target.value)}
-              style={{ paddingLeft: '34px', fontWeight: 600, cursor: 'pointer' }}
+          {!isAdmin && (
+            <button
+              className={`icon-btn ${isListening ? 'is-live' : ''}`}
+              onClick={handleVoiceListen}
+              title={t.voice.voiceSearch}
+              aria-label={t.voice.voiceSearch}
             >
-              {LANGUAGES.map(l => (
+              <Mic size={18} className={isListening ? 'pulse-dot' : ''} />
+            </button>
+          )}
+
+          <div className="lang-select hide-sm">
+            <Globe size={15} />
+            <select value={currentLang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
+              {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
-                  {l.native} ({l.name})
+                  {l.native}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Dark / Light Toggle */}
           <button
-            className="btn btn-secondary btn-icon"
+            className="icon-btn hide-sm"
             onClick={() => setDarkMode(!darkMode)}
-            title="Toggle Theme"
+            title="Toggle theme"
+            aria-label="Toggle theme"
           >
-            {darkMode ? <Sun size={20} style={{ color: '#f59e0b' }} /> : <Moon size={20} style={{ color: '#0284c7' }} />}
+            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-        </div>
 
-      </div>
+          {currentUser && (
+            <div className="user-menu" ref={menuRef}>
+              <button className="user-trigger" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="menu" aria-expanded={menuOpen}>
+                <div className="avatar">{isAdmin ? <ShieldCheck size={18} /> : initials(currentUser.name)}</div>
+                <div className="who">
+                  <b>{currentUser.name}</b>
+                  <span>{isAdmin ? 'Agri Officer' : 'Farmer'}</span>
+                </div>
+                <ChevronDown size={15} className="hide-md" style={{ color: 'var(--muted)' }} />
+              </button>
+
+              {menuOpen && (
+                <div className="menu" role="menu">
+                  <div className="menu-head">
+                    <b>{currentUser.name}</b>
+                    <span>{currentUser.email}</span>
+                  </div>
+                  {!isAdmin && (
+                    <button className="menu-item" onClick={() => { setMenuOpen(false); onOpenSettings?.(); }}>
+                      <Settings size={16} /> Farm & app settings
+                    </button>
+                  )}
+                  <button className="menu-item" onClick={() => setDarkMode(!darkMode)}>
+                    {darkMode ? <Sun size={16} /> : <Moon size={16} />} {darkMode ? 'Light theme' : 'Dark theme'}
+                  </button>
+                  <button className="menu-item" onClick={logout} title="Sign Out to Entry Page">
+                    <LogOut size={16} /> Sign out
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
 
       {voiceQuery && (
-        <div style={{
-          marginTop: '10px',
-          padding: '8px 14px',
-          background: 'var(--emerald-glow)',
-          borderRadius: '8px',
-          fontSize: '0.85rem',
-          color: 'var(--emerald-700)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <Volume2 size={16} /> Spoken Search: "{voiceQuery}"
+        <div className="voice-strip">
+          <Volume2 size={16} />
+          <span>
+            You said: <strong>“{voiceQuery}”</strong>
+          </span>
+          <button className="btn btn-ghost btn-sm" onClick={() => setVoiceQuery('')} aria-label="Dismiss">
+            <X size={14} />
+          </button>
         </div>
       )}
-    </header>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cpu, Activity, RefreshCw, CloudRain, Flame, Zap, Droplets, Thermometer, ShieldAlert, CheckCircle, Volume2 } from 'lucide-react';
+import { Activity, RefreshCw, CloudRain, Flame, Zap, Droplets, Thermometer, FlaskConical, Radio, Pause, Play } from 'lucide-react';
 import { TRANSLATIONS } from '../utils/translations';
 import { speakText } from '../utils/speech';
 import { Line } from 'react-chartjs-2';
@@ -14,6 +14,7 @@ import {
   Legend,
   Filler
 } from 'chart.js';
+import { PageHeader, chartOptions, CHART_COLORS } from './ui';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
@@ -75,125 +76,133 @@ export default function IoTSimulator({ farmProfile, currentLang }) {
     labels: ['10s ago', '8s ago', '6s ago', '4s ago', '2s ago', '1s ago', 'Now'],
     datasets: [
       {
-        label: 'Soil Moisture Telemetry (%)',
+        label: 'Soil moisture (%)',
         data: history,
-        borderColor: '#0284c7',
-        backgroundColor: 'rgba(2, 132, 199, 0.15)',
+        borderColor: CHART_COLORS.water,
+        backgroundColor: 'rgba(61, 111, 142, 0.10)',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 4,
         tension: 0.4,
         fill: true
       }
     ]
   };
 
+  const sensors = [
+    {
+      label: 'Soil moisture', value: `${sensorData.moisture}%`, icon: Droplets, tile: 'water',
+      alert: sensorData.moisture < 25, ok: 'Normal moisture', bad: 'Auto irrigation ON'
+    },
+    {
+      label: 'Soil temperature', value: `${sensorData.temp}°C`, icon: Thermometer, tile: 'orange',
+      alert: sensorData.temp > 35, ok: 'Optimal soil temp', bad: 'Heat stress warning'
+    },
+    {
+      label: 'Soil pH', value: `${sensorData.ph}`, icon: FlaskConical, tile: '',
+      alert: false, ok: 'Optimal neutral', bad: ''
+    },
+    {
+      label: 'Electrical conductivity', value: `${sensorData.ec} dS/m`, icon: Zap, tile: 'neutral',
+      alert: false, ok: 'Low salinity', bad: ''
+    }
+  ];
+
+  const nutrients = [
+    ['Nitrogen', sensorData.nitrogen, 200],
+    ['Phosphorus', sensorData.phosphorus, 150],
+    ['Potassium', sensorData.potassium, 150]
+  ];
+
   return (
-    <div style={{ padding: '0 16px 24px 16px' }}>
-      
-      {/* Top Banner */}
-      <div className="glass-panel" style={{ padding: '20px 24px', marginBottom: '20px', borderRadius: '18px', background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(16, 185, 129, 0.05))' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-          <div>
-            <h2 style={{ fontSize: '1.4rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Cpu size={24} style={{ color: 'var(--sky-500)' }} />
-              Live IoT Field Soil Telemetry Simulator
-            </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              Real-time streaming telemetry node (LoRaWAN / ESP32) monitoring soil moisture, NPK & automated pump triggers.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span className="pulse-dot"></span>
-            <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--emerald-600)' }}>
-              Node Status: Live (Online)
+    <div className="page">
+      <PageHeader
+        eyebrow="IoT sensors"
+        title="Live field sensors"
+        description={`Streaming soil telemetry (LoRaWAN / ESP32 node) for ${farmProfile.locationName.split('(')[0].trim()} — moisture, temperature, pH and nutrients.`}
+        actions={
+          <>
+            <span className="badge badge-success" style={{ padding: '8px 12px' }}>
+              {isLiveStreaming ? <span className="pulse-dot" /> : <Radio size={13} />}
+              {isLiveStreaming ? 'Node online · streaming' : 'Stream paused'}
             </span>
-          </div>
-        </div>
+            <button className="btn btn-secondary" onClick={() => setIsLiveStreaming(s => !s)}>
+              {isLiveStreaming ? <Pause size={16} /> : <Play size={16} />}
+              {isLiveStreaming ? 'Pause' : 'Resume'}
+            </button>
+          </>
+        }
+      />
+
+      {/* Sensor readings */}
+      <div className="grid-4 keep-2">
+        {sensors.map((s) => {
+          const Icon = s.icon;
+          return (
+            <section key={s.label} className="card card-pad">
+              <div className="row-between">
+                <div className={`icon-tile sm ${s.alert ? 'danger' : s.tile}`}><Icon size={17} /></div>
+                <span className={`badge ${s.alert ? 'badge-danger' : 'badge-success'}`}>{s.alert ? s.bad : s.ok}</span>
+              </div>
+              <div className="stat-label" style={{ marginTop: 14 }}>{s.label}</div>
+              <div className="stat-value" style={{ fontSize: '1.6rem', color: s.alert ? 'var(--danger)' : undefined }}>{s.value}</div>
+            </section>
+          );
+        })}
       </div>
 
-      {/* Scenario Triggers */}
-      <div className="glass-card" style={{ padding: '16px', marginBottom: '20px' }}>
-        <h4 style={{ fontSize: '0.95rem', marginBottom: '12px', color: 'var(--text-secondary)' }}>
-          Simulate Real-time Farm Environmental Triggers:
-        </h4>
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          <button className="btn btn-secondary" onClick={triggerRain}>
-            <CloudRain size={16} style={{ color: '#0284c7' }} /> Simulate Heavy Rain
-          </button>
-          <button className="btn btn-secondary" onClick={triggerDrought}>
-            <Flame size={16} style={{ color: '#f43f5e' }} /> Simulate Drought Heatwave
-          </button>
-          <button className="btn btn-secondary" onClick={triggerFertilizer}>
-            <Zap size={16} style={{ color: '#f59e0b' }} /> Simulate Fertilizer Dose
-          </button>
-          <button className="btn btn-outline" onClick={() => setSensorData({ moisture: 32, temp: 26, ph: 6.8, ec: 1.2, nitrogen: 110, phosphorus: 55, potassium: 45 })}>
-            <RefreshCw size={16} /> Reset Sensors
-          </button>
-        </div>
+      <div className="split-aside">
+        <section className="card">
+          <div className="card-head">
+            <h3><Activity size={18} /> Soil moisture — live</h3>
+            <span className="sub">Updates every 2 seconds</span>
+          </div>
+          <div className="card-body">
+            <div style={{ height: 240 }}>
+              <Line data={chartData} options={chartOptions({ legend: false })} />
+            </div>
+          </div>
+        </section>
+
+        <aside className="stack">
+          <section className="card">
+            <div className="card-head">
+              <h3><FlaskConical size={18} /> Nutrients (kg/ha)</h3>
+            </div>
+            <div className="card-body stack-sm" style={{ gap: 14 }}>
+              {nutrients.map(([name, val, max]) => (
+                <div key={name}>
+                  <div className="row-between" style={{ fontSize: '0.84rem', marginBottom: 6 }}>
+                    <span className="ink-2">{name}</span>
+                    <strong className="tnum">{val}</strong>
+                  </div>
+                  <div className="meter"><span style={{ width: `${Math.min(100, (val / max) * 100)}%` }} /></div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="card">
+            <div className="card-head">
+              <h3><Zap size={18} /> Simulate field events</h3>
+            </div>
+            <div className="card-body stack-sm" style={{ gap: 8 }}>
+              <button className="btn btn-secondary btn-block" style={{ justifyContent: 'flex-start' }} onClick={triggerRain}>
+                <CloudRain size={16} style={{ color: 'var(--water)' }} /> Heavy rain
+              </button>
+              <button className="btn btn-secondary btn-block" style={{ justifyContent: 'flex-start' }} onClick={triggerDrought}>
+                <Flame size={16} style={{ color: 'var(--danger)' }} /> Drought & heatwave
+              </button>
+              <button className="btn btn-secondary btn-block" style={{ justifyContent: 'flex-start' }} onClick={triggerFertilizer}>
+                <Zap size={16} style={{ color: 'var(--orange-700)' }} /> Fertilizer dose applied
+              </button>
+              <button className="btn btn-ghost btn-block" style={{ justifyContent: 'flex-start' }} onClick={() => setSensorData({ moisture: 32, temp: 26, ph: 6.8, ec: 1.2, nitrogen: 110, phosphorus: 55, potassium: 45 })}>
+                <RefreshCw size={16} /> Reset sensors
+              </button>
+            </div>
+          </section>
+        </aside>
       </div>
-
-      {/* Sensor Gauges Grid */}
-      <div className="grid-4" style={{ marginBottom: '20px' }}>
-        
-        {/* Soil Moisture */}
-        <div className="glass-card" style={{ padding: '16px', borderTop: '4px solid var(--sky-500)' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Capacitive Soil Moisture</span>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: sensorData.moisture < 25 ? 'var(--rose-600)' : 'var(--sky-600)', margin: '4px 0' }}>
-            {sensorData.moisture}%
-          </div>
-          <span className={`badge ${sensorData.moisture < 25 ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.68rem' }}>
-            {sensorData.moisture < 25 ? 'Auto Irrigation ON' : 'Normal Moisture'}
-          </span>
-        </div>
-
-        {/* Soil Temp */}
-        <div className="glass-card" style={{ padding: '16px', borderTop: '4px solid var(--amber-500)' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Soil Probe Temperature</span>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: sensorData.temp > 35 ? 'var(--rose-600)' : 'var(--amber-600)', margin: '4px 0' }}>
-            {sensorData.temp}°C
-          </div>
-          <span className={`badge ${sensorData.temp > 35 ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.68rem' }}>
-            {sensorData.temp > 35 ? 'Heat Stress Warning' : 'Optimal Soil Temp'}
-          </span>
-        </div>
-
-        {/* pH */}
-        <div className="glass-card" style={{ padding: '16px', borderTop: '4px solid var(--emerald-500)' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Digital Soil pH</span>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--emerald-600)', margin: '4px 0' }}>
-            {sensorData.ph}
-          </div>
-          <span className="badge badge-success" style={{ fontSize: '0.68rem' }}>Optimal Neutral</span>
-        </div>
-
-        {/* EC */}
-        <div className="glass-card" style={{ padding: '16px', borderTop: '4px solid #8b5cf6' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Electrical Conductivity</span>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: '#8b5cf6', margin: '4px 0' }}>
-            {sensorData.ec} dS/m
-          </div>
-          <span className="badge badge-info" style={{ fontSize: '0.68rem' }}>Low Salinity</span>
-        </div>
-
-      </div>
-
-      {/* Main Telemetry Chart */}
-      <div className="glass-panel" style={{ padding: '20px', borderRadius: '16px' }}>
-        <h3 style={{ fontSize: '1.1rem', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Activity size={20} style={{ color: 'var(--sky-500)' }} />
-          Real-time Soil Moisture Telemetry Graph
-        </h3>
-        <div style={{ height: '220px' }}>
-          <Line
-            data={chartData}
-            options={{
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } }
-            }}
-          />
-        </div>
-      </div>
-
     </div>
   );
 }
