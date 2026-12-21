@@ -12,6 +12,7 @@ import MarketInformation from './components/MarketInformation';
 import GovernmentSchemes from './components/GovernmentSchemes';
 import IoTSimulator from './components/IoTSimulator';
 import AdminDashboard from './components/AdminDashboard';
+import OfficerNavigation, { OfficerMobileNav, findOfficerNavItem } from './components/OfficerNavigation';
 import HarvestTracker from './components/HarvestTracker';
 import NDVIMap from './components/NDVIMap';
 import AgriChatbot from './components/AgriChatbot';
@@ -27,10 +28,14 @@ function AppContent() {
   const [currentLang, setLang] = useState('en');
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [officerView, setOfficerView] = useState('overview');
   const [isSoilCardOpen, setIsSoilCardOpen] = useState(false);
   const [alertFocus, setAlertFocus] = useState(null);
 
   const { currentUser, checking } = useAuth();
+
+  // A newly signed-in officer always starts on the overview.
+  useEffect(() => { setOfficerView('overview'); }, [currentUser?.id]);
 
   // Dynamic Mandi Prices State managed at top level
   const [mandiPrices, setMandiPrices] = useState(LIVE_MANDI_PRICES);
@@ -106,24 +111,33 @@ function AppContent() {
 
   // 2. ADMIN ROLE VIEW: If logged in as Admin / Extension Officer, render ONLY the Admin Dashboard!
   if (currentUser.role === 'admin') {
+    const goOfficer = (id) => { setOfficerView(id); window.scrollTo({ top: 0 }); };
     return (
-      <div className="main-col" style={{ minHeight: '100vh' }}>
-        <Header
-          currentLang={currentLang}
-          setLang={setLang}
-          darkMode={darkMode}
-          setDarkMode={setDarkMode}
-          activeTab="admin"
-        />
+      <div className="app-shell">
+        <OfficerNavigation activeView={officerView} setActiveView={goOfficer} />
 
-        <main className="content">
-          <AdminDashboard mandiPrices={mandiPrices} setMandiPrices={setMandiPrices} currentLang={currentLang} />
-        </main>
+        <div className="main-col">
+          <Header
+            currentLang={currentLang}
+            setLang={setLang}
+            darkMode={darkMode}
+            setDarkMode={setDarkMode}
+            activeTab="admin"
+            pageTitle={findOfficerNavItem(officerView)?.label}
+          />
 
-        <footer className="app-footer" style={{ paddingBottom: 18 }}>
-          <span><strong>AgriSmart</strong> Agricultural Extension Command Centre</span>
-          <span>Government of India & State Agriculture Departments</span>
-        </footer>
+          <main className="content">
+            <AdminDashboard mandiPrices={mandiPrices} setMandiPrices={setMandiPrices} currentLang={currentLang}
+                            view={officerView} setView={goOfficer} />
+          </main>
+
+          <footer className="app-footer">
+            <span><strong>AgriSmart</strong> — Agricultural Extension Officer Portal</span>
+            <span>Alerts are delivered to farmers' AgriSmart inbox only</span>
+          </footer>
+        </div>
+
+        <OfficerMobileNav activeView={officerView} setActiveView={goOfficer} />
       </div>
     );
   }

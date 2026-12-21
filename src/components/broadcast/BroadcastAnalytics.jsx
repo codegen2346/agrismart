@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Title, Tooltip } from 'chart.js';
-import { CheckCircle2, Info, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Info } from 'lucide-react';
 import * as api from '../../services/alertsApi';
 import { formatIST } from '../../utils/alertTime';
 import { getAlertT } from '../../utils/alertStrings';
+import { CHART_COLORS, chartOptions } from '../ui';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 const at = getAlertT('en');
-const C = { recipients: '#94a3b8', delivered: '#0284c7', viewed: '#10b981', acknowledged: '#047857' };
-const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
-  scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } };
+const C = { recipients: CHART_COLORS.beige, delivered: CHART_COLORS.water, viewed: CHART_COLORS.green, acknowledged: CHART_COLORS.forest };
+const opts = chartOptions({ extra: {} });
+opts.scales.y = { ...opts.scales.y, beginAtZero: true, ticks: { ...opts.scales.y.ticks, precision: 0 } };
 
 function Engagement({ rows, title }) {
   if (!rows?.length) return <p className="al-note">{title}: no recipients yet.</p>;
@@ -20,13 +21,13 @@ function Engagement({ rows, title }) {
   return <div className="bc-chart"><h5>{title}</h5><div className="bc-chart-box"><Bar data={data} options={opts} aria-label={title} role="img" /></div></div>;
 }
 
-function Simple({ obj, title, color = '#10b981', labeler = (k) => k }) {
+function Simple({ obj, title, color = CHART_COLORS.green, labeler = (k) => k }) {
   const keys = Object.keys(obj || {});
   if (!keys.length) return <p className="al-note">{title}: no data yet.</p>;
   return (
     <div className="bc-chart"><h5>{title}</h5><div className="bc-chart-box">
       <Bar data={{ labels: keys.map(labeler), datasets: [{ label: 'Alerts', data: keys.map((k) => obj[k]), backgroundColor: color }] }}
-           options={{ ...opts, plugins: { legend: { display: false } } }} aria-label={title} role="img" />
+           options={{ ...opts, plugins: { ...opts.plugins, legend: { display: false } } }} aria-label={title} role="img" />
     </div></div>
   );
 }
@@ -52,7 +53,7 @@ export function FeedbackPanel({ onChanged }) {
   };
   const label = { received: 'Alert received', understood: 'Understood', need_assistance: 'Needs assistance', affected: 'Affected', observation: 'Local observation' };
   return (
-    <section className="glass-card bc-feedback" aria-labelledby="bc-fb-title">
+    <section className="card card-pad bc-feedback" aria-labelledby="bc-fb-title">
       <div className="bc-row"><h4 id="bc-fb-title">Farmer responses & follow-up</h4>
         <select className="form-select bc-small" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter responses">
           <option value="pending">Pending follow-up</option><option value="resolved">Resolved</option><option value="">All responses</option>
@@ -101,10 +102,10 @@ export default function BroadcastAnalytics({ focusAlertId, refreshKey }) {
   return (
     <div className="bc-analytics">
       <div className="bc-row"><p className="al-note">Computed from database records{overview ? ` at ${formatIST(overview.computed_at)}` : ''}.</p>
-        <button type="button" className="btn btn-outline al-touch" onClick={load}><RefreshCw size={14} /> Refresh</button></div>
+</div>
       {err && <p className="bc-err" role="alert">{err}</p>}
       {alertA && (
-        <section className="glass-card bc-section" aria-label={`Analytics for alert ${alertA.alert_id}`} data-testid="alert-analytics">
+        <section className="card card-pad bc-section" aria-label={`Analytics for alert ${alertA.alert_id}`} data-testid="alert-analytics">
           <h4>Alert #{alertA.alert_id} ({alertA.status})</h4>
           <div className="bc-funnel">
             {[['Published inbox records', alertA.funnel.published_inbox_records], ['Delivered to app', alertA.funnel.delivered_to_app],
@@ -121,12 +122,12 @@ export default function BroadcastAnalytics({ focusAlertId, refreshKey }) {
         </section>
       )}
       {overview && (
-        <section className="glass-card bc-section" aria-label="All my alerts">
+        <section className="card card-pad bc-section" aria-label="All my alerts">
           <h4>All my alerts</h4>
           <div className="bc-charts">
             <Simple obj={overview.by_category} title="Alert category distribution" labeler={(k) => at.categories[k] || k} />
-            <Simple obj={Object.fromEntries(overview.timeline.map((t) => [t.date, t.published]))} title="Alert timeline (published per day, IST)" color="#0284c7" />
-            <Simple obj={overview.by_status} title="Alerts by status (incl. expired & revoked)" color="#f59e0b" />
+            <Simple obj={Object.fromEntries(overview.timeline.map((t) => [t.date, t.published]))} title="Alert timeline (published per day, IST)" color={CHART_COLORS.water} />
+            <Simple obj={overview.by_status} title="Alerts by status (incl. expired & revoked)" color={CHART_COLORS.orange} />
             <Engagement rows={overview.by_district} title="District-wise engagement (all alerts)" />
             <Engagement rows={overview.by_crop} title="Crop-wise engagement (all alerts)" />
           </div>

@@ -23,6 +23,7 @@ export default function Header({
   farmProfile,
   onVoiceSearch,
   activeTab,
+  pageTitle,
   onOpenSettings,
   onOpenAlerts
 }) {
@@ -78,7 +79,7 @@ export default function Header({
         {/* Desktop page title */}
         <div className="topbar-title">
           <div className="crumb">{isAdmin ? 'Extension Officer Portal' : t.appName}</div>
-          <div className="here">{isAdmin ? 'Regional Command Centre' : current?.label || 'Dashboard'}</div>
+          <div className="here">{pageTitle || (isAdmin ? 'Regional Command Centre' : current?.label || 'Dashboard')}</div>
         </div>
 
         <div className="topbar-actions">

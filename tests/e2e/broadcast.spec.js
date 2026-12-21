@@ -14,6 +14,16 @@ async function noHorizontalScroll(page) {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
+// Officer portal: the sidebar (desktop) or bottom bar (mobile) opens the broadcast pages; inside, a segmented
+// control with Create / Active / Scheduled / Drafts / History / Analytics tabs switches between them.
+
+async function openCreateAlert(page) {
+  const side = page.locator('.sidebar .nav-item').filter({ hasText: 'Create Alert' });
+  if (await side.isVisible()) await side.click();
+  else await page.locator('.bottom-nav button').filter({ hasText: 'Create' }).click();
+  await expect(page.getByLabel('Alert title')).toBeVisible();
+}
+
 // Sign-out lives in the profile menu at the top right.
 async function signOut(page) {
   await page.locator('.user-trigger').click();
@@ -42,7 +52,7 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
 
   // 1–5: officer creates, targets Srikakulam + Paddy, previews the recipient count, publishes.
   await signIn(officer, 'Test Officer \\(Srikakulam & Kakinada\\)');
-  await officer.getByRole('tab', { name: /Broadcast Alerts/ }).click();
+  await openCreateAlert(officer);
   await officer.getByLabel('Alert title').fill(title);
   await officer.getByLabel('Category').selectOption('pest_warning');
   await officer.getByLabel('Severity').selectOption('warning');
@@ -83,7 +93,7 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   await expect(card.getByText('Response sent to the officer.')).toBeVisible();
 
   // 9 + 11: officer analytics and the assistance request.
-  await officer.getByRole('tab', { name: /Active Alerts/ }).click();
+  await officer.getByRole('tab', { name: /^Active$/ }).click();
   const row = officer.locator('article', { hasText: title });
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: 'Analytics' }).click();
@@ -94,7 +104,7 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   await expect(officer.locator('li', { hasText: help })).toContainText('Test Farmer A');
 
   // 12–13: revoke; it leaves Farmer A's active feed live, with a withdrawal notice.
-  await officer.getByRole('tab', { name: /Active Alerts/ }).click();
+  await officer.getByRole('tab', { name: /^Active$/ }).click();
   await row.getByRole('button', { name: 'Revoke' }).click();
   await row.getByLabel('Reason').fill(`Demo complete — test alert withdrawn ${stamp}`);
   await row.getByRole('button', { name: 'Confirm' }).click();
@@ -124,10 +134,48 @@ test('farmer inbox and officer broadcast fit 360px without horizontal scrolling'
   await noHorizontalScroll(page);
   await signOut(page);
   await signIn(page, 'Test Officer \\(Srikakulam & Kakinada\\)');
-  await page.getByRole('tab', { name: /Broadcast Alerts/ }).click();
+  await openCreateAlert(page);
   await expect(page.getByLabel('Alert title')).toBeVisible();
   await noHorizontalScroll(page);
-  await page.getByRole('tab', { name: /Analytics/ }).click();
+  await page.getByRole('tab', { name: /^Analytics$/ }).click();
   await expect(page.getByText('Farmer responses & follow-up')).toBeVisible();
   await noHorizontalScroll(page);
+});
+
+test('"Create test alert for Farmer A" button: published alert reaches Farmer A only', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'multi-context flow runs once on desktop');
+  test.setTimeout(120_000);
+  const [oc, ac, bc] = await Promise.all([1, 2, 3].map(() => browser.newContext()));
+  const officer = await oc.newPage();
+  const fa = await ac.newPage();
+  const fb = await bc.newPage();
+  await signIn(fa, 'Test Farmer A');
+  await signIn(fb, 'Test Farmer B');
+  await expect(fa.getByTestId('notification-bell')).toBeVisible();
+  const badge = async (p) => ((await p.getByTestId('unread-badge').count()) ? Number(await p.getByTestId('unread-badge').innerText()) : 0);
+  const [a0, b0] = [await badge(fa), await badge(fb)];
+
+  await signIn(officer, 'Test Officer \\(Srikakulam & Kakinada\\)');
+  await openCreateAlert(officer);
+  await officer.getByTestId('fill-test-alert').click();
+  const title = await officer.getByLabel('Alert title').inputValue();
+  expect(title).toMatch(/^TEST: /);
+  await officer.getByRole('button', { name: /Review before publishing/ }).click();
+  await expect(officer.getByTestId('eligible-count')).toHaveText('1');
+  await officer.getByTestId('confirm-broadcast').click();
+  await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 1 farmer inbox');
+
+  await expect.poll(() => badge(fa), { timeout: 30_000 }).toBe(a0 + 1);
+  await expect(fa.getByTestId('new-alert-toast')).toContainText('TEST: Paddy pest watch');
+  await fb.waitForTimeout(2000);
+  expect(await badge(fb)).toBe(b0);
+
+  // Clean up: revoke the test alert.
+  await officer.getByRole('tab', { name: /^Active$/ }).click();
+  const row = officer.locator('article', { hasText: title });
+  await row.getByRole('button', { name: 'Revoke' }).click();
+  await row.getByLabel('Reason').fill('Test complete — withdrawn');
+  await row.getByRole('button', { name: 'Confirm' }).click();
+  await expect(officer.getByText(/Alert revoked/)).toBeVisible();
+  await Promise.all([oc, ac, bc].map((c) => c.close()));
 });

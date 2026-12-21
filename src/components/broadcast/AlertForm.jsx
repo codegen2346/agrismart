@@ -29,7 +29,7 @@ function Chips({ options, value, onChange, label }) {
       {options.map(([id, name]) => {
         const on = value.includes(id);
         return (
-          <button key={id} type="button" className={`al-chip ${on ? 'on' : ''}`} aria-pressed={on}
+          <button key={id} type="button" className={`chip ${on ? 'active' : ''}`} aria-pressed={on}
                   onClick={() => onChange(on ? value.filter((v) => v !== id) : [...value, id])}>{name}</button>
         );
       })}
@@ -46,6 +46,7 @@ export default function AlertForm({ meta, user, mode = 'create', source = null, 
     if (source) return formFromAlert(source);
     const base = emptyForm(user?.isDemo);
     if (!prefill) return base;
+    if (prefill.fields) return { ...base, ...prefill.fields };
     // Prefill from a surveillance row: content suggestions only; the officer completes and confirms everything.
     return { ...base, title: `${base.title}${prefill.title || ''}`, category: prefill.category || base.category,
              description: prefill.description || '', crops: (prefill.crops || []).filter((c) => meta.crops.some((m) => m.id === c)) };
@@ -168,7 +169,7 @@ export default function AlertForm({ meta, user, mode = 'create', source = null, 
 
   return (
     <div className="bc-form-wrap">
-      <form className="glass-card bc-form" onSubmit={(e) => { e.preventDefault(); openReview(); }} noValidate aria-labelledby="bc-form-title">
+      <form className="card card-pad bc-form" onSubmit={(e) => { e.preventDefault(); openReview(); }} noValidate aria-labelledby="bc-form-title">
         <h3 id="bc-form-title" className="bc-h3">
           {mode === 'correct' ? `Issue correction for alert #${source.id}` : mode === 'edit' || draft ? `Edit draft #${draft?.id ?? source?.id}` : 'Create alert'}
         </h3>
@@ -252,8 +253,8 @@ export default function AlertForm({ meta, user, mode = 'create', source = null, 
         <fieldset className="bc-fieldset" disabled={mode === 'correct'}><legend>Target audience {mode === 'correct' && '(same as the original alert)'}</legend>
           <p className="al-note">Your jurisdiction: {(j.districts || ['whole state']).join(', ')}, {j.state}. Only farmers with a confirmed farm location inside it can be reached.</p>
           <div className="bc-seg" role="radiogroup" aria-label="Target audience">
-            <label className={`al-chip ${f.audience === 'all' ? 'on' : ''}`}><input type="radio" name="aud" checked={f.audience === 'all'} onChange={() => set('audience')('all')} /> All farmers in my jurisdiction</label>
-            <label className={`al-chip ${f.audience === 'filtered' ? 'on' : ''}`}><input type="radio" name="aud" checked={f.audience === 'filtered'} onChange={() => set('audience')('filtered')} /> Selected areas, crops or seasons</label>
+            <label className={`chip ${f.audience === 'all' ? 'active' : ''}`}><input type="radio" name="aud" checked={f.audience === 'all'} onChange={() => set('audience')('all')} /> All farmers in my jurisdiction</label>
+            <label className={`chip ${f.audience === 'filtered' ? 'active' : ''}`}><input type="radio" name="aud" checked={f.audience === 'filtered'} onChange={() => set('audience')('filtered')} /> Selected areas, crops or seasons</label>
           </div>
           {errors.audience && <p className="bc-err" role="alert">{errors.audience}</p>}
           {f.audience === 'filtered' && (
@@ -290,8 +291,8 @@ export default function AlertForm({ meta, user, mode = 'create', source = null, 
           </div>
           {mode !== 'correct' && (
             <div className="bc-seg" role="radiogroup" aria-label="Publication">
-              <label className={`al-chip ${f.publishMode === 'now' ? 'on' : ''}`}><input type="radio" name="pub" checked={f.publishMode === 'now'} onChange={() => set('publishMode')('now')} /> Publish immediately</label>
-              <label className={`al-chip ${f.publishMode === 'schedule' ? 'on' : ''}`}><input type="radio" name="pub" checked={f.publishMode === 'schedule'} disabled={isWeatherDraft} onChange={() => set('publishMode')('schedule')} /> Schedule publication</label>
+              <label className={`chip ${f.publishMode === 'now' ? 'active' : ''}`}><input type="radio" name="pub" checked={f.publishMode === 'now'} onChange={() => set('publishMode')('now')} /> Publish immediately</label>
+              <label className={`chip ${f.publishMode === 'schedule' ? 'active' : ''}`}><input type="radio" name="pub" checked={f.publishMode === 'schedule'} disabled={isWeatherDraft} onChange={() => set('publishMode')('schedule')} /> Schedule publication</label>
             </div>
           )}
           <div className="bc-grid">

@@ -1387,3 +1387,9 @@ svg.pulse-dot { width: auto; height: auto; background: none; border-radius: 0; a
 @media (max-width: 720px) {
   .card-head { flex-wrap: wrap; }
 }
+
+/* Officer overview: with the sidebar present, give the data tables the full width and put the side panels in a row below. */
+@media (max-width: 1480px) {
+  .split-aside.officer-split { grid-template-columns: minmax(0, 1fr); }
+  .officer-split > aside.stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; }
+}

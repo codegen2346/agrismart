@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { Users, AlertTriangle, TrendingUp, Cpu, Plus, MapPin, FilePlus, Send, Megaphone, LayoutDashboard } from 'lucide-react';
+import React, { useCallback, useState } from 'react';
+import { Users, AlertTriangle, TrendingUp, Cpu, Plus, MapPin, FilePlus, Send, Megaphone } from 'lucide-react';
 import { speakText } from '../utils/speech';
 import BroadcastCenter from './broadcast/BroadcastCenter';
 
 // Map surveillance crop labels to crop-catalogue ids used for alert targeting.
 const CROP_IDS = { Paddy: 'rice', 'Bt Cotton': 'cotton', Wheat: null };
 
-export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLang }) {
+export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLang, view = 'overview', setView = () => {} }) {
   // Demo Outbreak Alerts
   const [outbreaks, setOutbreaks] = useState([
     { id: 1, disease: 'Yellow Stripe Rust', crop: 'Wheat', region: 'Ludhiana, Punjab', severity: 'High', reportedCases: 42, status: 'Active Warning' },
@@ -28,9 +28,9 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
   const [newState, setNewState] = useState('Punjab');
   const [newModalPrice, setNewModalPrice] = useState(2350);
 
-  // Portal section: existing regional overview, or the persistent Broadcast Alerts system.
-  const [section, setSection] = useState('overview');
+  // The sidebar picks the view: 'overview' or a Broadcast Alerts view (create, active, …).
   const [broadcastPrefill, setBroadcastPrefill] = useState(null);
+  const clearPrefill = useCallback(() => setBroadcastPrefill(null), []);
 
   const handleAddMandiPrice = (e) => {
     e.preventDefault();
@@ -62,12 +62,12 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
       crops: CROP_IDS[ob.crop] ? [CROP_IDS[ob.crop]] : [],
       nonce: Date.now(),
     });
-    setSection('broadcast');
+    setView('create');
   };
 
   const openWeatherAdvisory = () => {
     setBroadcastPrefill({ title: '', category: 'weather', description: '', crops: [], nonce: Date.now() });
-    setSection('broadcast');
+    setView('create');
   };
 
   const kpis = [
@@ -76,6 +76,10 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
     { label: 'Mandis monitored', value: `${mandiPrices.length} APMCs`, icon: TrendingUp, tile: 'water', note: 'Live rates synced', badge: 'badge-info' },
     { label: 'IoT sensor nodes', value: '48 online', icon: Cpu, tile: 'neutral', note: '99.4% uptime', badge: 'badge-success' }
   ];
+
+  if (view !== 'overview') {
+    return <BroadcastCenter view={view} setView={setView} prefill={broadcastPrefill} onPrefillUsed={clearPrefill} />;
+  }
 
   return (
     <div className="page">
@@ -92,17 +96,6 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
         </div>
       </header>
 
-      <div className="seg" role="tablist" aria-label="Officer portal sections" style={{ alignSelf: 'flex-start' }}>
-        <button type="button" role="tab" aria-selected={section === 'overview'} className={section === 'overview' ? 'active' : ''} onClick={() => setSection('overview')}>
-          <LayoutDashboard size={15} style={{ verticalAlign: '-3px', marginRight: 6 }} />Regional Overview
-        </button>
-        <button type="button" role="tab" aria-selected={section === 'broadcast'} className={section === 'broadcast' ? 'active' : ''} onClick={() => setSection('broadcast')}>
-          <Megaphone size={15} style={{ verticalAlign: '-3px', marginRight: 6 }} />Broadcast Alerts
-        </button>
-      </div>
-
-      {section === 'broadcast' ? <BroadcastCenter prefill={broadcastPrefill} /> : (
-      <>
       {/* KPI row */}
       <div className="grid-4 keep-2">
         {kpis.map((k) => {
@@ -120,7 +113,7 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
         })}
       </div>
 
-      <div className="split-aside">
+      <div className="split-aside officer-split">
         <div className="stack">
           {/* Outbreak surveillance */}
           <section className="card">
@@ -304,8 +297,6 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
           </section>
         </aside>
       </div>
-      </>
-      )}
     </div>
   );
 }

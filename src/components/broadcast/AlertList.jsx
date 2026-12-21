@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BarChart3, Ban, Copy, Edit3, History, Loader2, PencilLine, RefreshCw, TimerReset, Undo2 } from 'lucide-react';
+import { BarChart3, Ban, Copy, Edit3, History, Loader2, PencilLine, TimerReset, Undo2 } from 'lucide-react';
 import * as api from '../../services/alertsApi';
 import { formatIST, istInputToISO, toISTInput } from '../../utils/alertTime';
 import { getAlertT, SEVERITY_BADGE } from '../../utils/alertStrings';
@@ -81,14 +81,13 @@ export default function AlertList({ scope, onEdit, onCorrect, onAnalytics, onCha
     <div className="bc-list">
       <div className="bc-row bc-list-head">
         <span className="al-note">{data.total} alert{data.total === 1 ? '' : 's'}</span>
-        <button type="button" className="btn btn-outline al-touch" onClick={load}><RefreshCw size={14} /> Refresh</button>
       </div>
       {notice && <p className="al-ok" role="status">{notice}</p>}
       {state.err && <p className="bc-err" role="alert">{state.err}</p>}
       {state.loading && !data.items.length && <p className="al-note">Loading…</p>}
-      {!state.loading && !state.err && !data.items.length && <p className="al-empty glass-card">{EMPTY[scope]}</p>}
+      {!state.loading && !state.err && !data.items.length && <p className="empty card">{EMPTY[scope]}</p>}
       {data.items.map((a) => (
-        <article key={a.id} className={`glass-card bc-item sev-${a.severity}`} data-testid={`officer-alert-${a.id}`}>
+        <article key={a.id} className={`card card-pad bc-item sev-${a.severity}`} data-testid={`officer-alert-${a.id}`}>
           <div className="al-badges">
             <span className={`badge ${SEVERITY_BADGE[a.severity]}`}>{at.severity[a.severity]}</span>
             <span className="badge badge-info">{at.categories[a.category]}</span>

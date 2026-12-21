@@ -5,6 +5,7 @@ const SHOTS = process.env.E2E_SCREENSHOT_DIR;
 // The app lands on the Dashboard after sign-in; open modules from the sidebar
 // (desktop) or the bottom-bar "More" sheet (mobile).
 async function openTab(page, name) {
+  await page.locator('.sidebar:visible, .bottom-nav:visible').first().waitFor();   // wait for the signed-in layout
   const item = page.locator('.sidebar .nav-item').filter({ hasText: name });
   if (await item.isVisible()) return item.click();
   await page.locator('.bottom-nav button').filter({ hasText: 'More' }).click();
