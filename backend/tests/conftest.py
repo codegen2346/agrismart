@@ -73,6 +73,11 @@ def make_settings(tmp_path: Path, model_dir: Path = MODEL_DIR, rate_limit: int =
     s.database_url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
     s.rate_limit_per_minute = rate_limit
     s.climate_years = 2
+    s.scheduler_interval_s = 0          # tests drive the alert scheduler explicitly via service.tick
+    s.upload_dir = tmp_path / "uploads"
+    s.app_env = "development"
+    s.demo_login_requested = True
+    s.demo_seed_on_startup = True
     return s
 
 
