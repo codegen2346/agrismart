@@ -1,0 +1,18 @@
+# Render blueprint for the AgriSmart FastAPI backend (free plan). Not deployed yet — see docs/deployment.md.
+services:
+  - type: web
+    name: agrismart-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: CORS_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"
