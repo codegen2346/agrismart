@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Bell, CheckCheck, RefreshCw, Search, Undo2 } from 'lucide-react';
+import { Bell, CheckCheck, RefreshCw, Search, SlidersHorizontal, Undo2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFarmerAlerts } from '../../hooks/useFarmerAlerts';
 import { listMyAlerts } from '../../services/alertsApi';
@@ -24,6 +24,7 @@ export default function AlertsInbox({ lang, focusId }) {
   const [data, setData] = useState({ items: [], withdrawn: [], total: 0 });
   const [state, setState] = useState({ loading: true, err: '' });
   const [editProfile, setEditProfile] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   const load = useCallback(async () => {
     if (!ctx.enabled) return;
@@ -45,6 +46,14 @@ export default function AlertsInbox({ lang, focusId }) {
     return <div className="glass-card al-page"><p className="al-note">{at.offlineMode}</p></div>;
   }
   const needsProfile = !currentUser?.farm?.location_confirmed;
+  // Withdrawal notices come after the live alerts, newest first; older ones are folded away.
+  const withdrawn = [...(data.withdrawn || [])].sort((x, y) => new Date(y.at) - new Date(x.at));
+  const withdrawnItem = (w) => (
+    <li key={w.id} data-testid={`withdrawn-${w.id}`}>
+      <strong>{w.title}</strong> — {w.status === 'superseded' ? at.superseded : at.withdrawn}
+      {w.reason && <> {at.reason}: {w.reason}</>} <span className="al-dd-time">({formatIST(w.at, lang)})</span>
+    </li>
+  );
   const actions = {
     markRead: async (id) => { await ctx.markRead(id); await load(); },
     acknowledge: async (id) => { await ctx.acknowledge(id); await load(); },
@@ -73,25 +82,14 @@ export default function AlertsInbox({ lang, focusId }) {
         </p>
       )}
 
-      {data.withdrawn?.length > 0 && scope === 'active' && (
-        <section className="glass-card al-withdrawn" aria-label={at.withdrawnTitle}>
-          <h4><Undo2 size={16} /> {at.withdrawnTitle}</h4>
-          <ul>
-            {data.withdrawn.map((w) => (
-              <li key={w.id} data-testid={`withdrawn-${w.id}`}>
-                <strong>{w.title}</strong> — {w.status === 'superseded' ? at.superseded : at.withdrawn}
-                {w.reason && <> {at.reason}: {w.reason}</>} <span className="al-dd-time">({formatIST(w.at, lang)})</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       <div className="glass-card al-toolbar">
         <div className="al-seg" role="group" aria-label={at.status}>
           <button type="button" className={scope === 'active' ? 'on' : ''} aria-pressed={scope === 'active'} onClick={() => setScope('active')}>{at.scopeActive}</button>
           <button type="button" className={scope === 'all' ? 'on' : ''} aria-pressed={scope === 'all'} onClick={() => setScope('all')}>{at.scopeAll}</button>
         </div>
+        <button type="button" className={`btn btn-outline al-touch ${showFilters ? 'active' : ''}`} aria-expanded={showFilters}
+                onClick={() => setShowFilters((v) => !v)}><SlidersHorizontal size={16} /> {at.filterBtn}{read || category || query ? ' •' : ''}</button>
+        {showFilters && <>
         <div className="al-seg" role="group" aria-label={at.filters.all}>
           {['', 'unread', 'read'].map((r) => (
             <button key={r || 'all'} type="button" className={read === r ? 'on' : ''} aria-pressed={read === r} onClick={() => setRead(r)}>
@@ -111,6 +109,7 @@ export default function AlertsInbox({ lang, focusId }) {
         <button type="button" className="btn btn-outline al-touch" disabled={!ctx.counts.unread} onClick={async () => { await ctx.readAll(); await load(); }}>
           <CheckCheck size={16} /> {at.markAll}
         </button>
+        </>}
       </div>
 
       {state.err && (
@@ -121,6 +120,20 @@ export default function AlertsInbox({ lang, focusId }) {
       <div className="al-list">
         {data.items.map((a) => <AlertCard key={a.id} alert={a} lang={lang} actions={actions} expanded={a.id === focusId} highlight={a.id === focusId} />)}
       </div>
+
+      {withdrawn.length > 0 && scope === 'active' && (
+        <section className="glass-card al-withdrawn" aria-label={at.withdrawnTitle}>
+          <h4><Undo2 size={16} /> {at.withdrawnTitle}</h4>
+          <ul>{withdrawn.slice(0, 2).map(withdrawnItem)}</ul>
+          {withdrawn.length > 2 && (
+            <details>
+              <summary className="al-link">{at.olderWithdrawn} ({withdrawn.length - 2})</summary>
+              <ul>{withdrawn.slice(2).map(withdrawnItem)}</ul>
+            </details>
+          )}
+        </section>
+      )}
+
     </div>
   );
 }

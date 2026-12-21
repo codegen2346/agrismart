@@ -105,10 +105,20 @@ describe('alert card', () => {
   const actions = { markRead: vi.fn(async () => {}), acknowledge: vi.fn(async () => {}), dismiss: vi.fn(async () => {}) };
   afterEach(() => { delete window.speechSynthesis; });
 
-  it('shows every required field, including officer, area, crops, IST times and source', () => {
+  it('keeps the card short: message, action, sender and validity, with one "Got it" button', () => {
     render(<AlertCard alert={alert(1)} lang="en" actions={actions} />);
     expect(screen.getByText('TEST alert 1')).toBeInTheDocument();
-    expect(screen.getByText(/Test Officer/)).toBeInTheDocument();
+    expect(screen.getByText(/valid until/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Got it/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mark as read' })).not.toBeInTheDocument();
+    expect(screen.queryByText('District office')).not.toBeInTheDocument();   // source is under Details
+  });
+
+  it('shows every required field under Details, including officer, area, crops, IST times and source', () => {
+    render(<AlertCard alert={alert(1)} lang="en" actions={actions} />);
+    fireEvent.click(screen.getByRole('button', { name: /Details/ }));
+    expect(screen.getByText('TEST alert 1')).toBeInTheDocument();
+    expect(screen.getAllByText(/Test Officer/).length).toBeGreaterThan(0);
     expect(screen.getByText('Srikakulam, Andhra Pradesh')).toBeInTheDocument();
     expect(screen.getByText('District office')).toBeInTheDocument();
     expect(screen.getAllByText(/IST/).length).toBeGreaterThan(0);
@@ -118,7 +128,7 @@ describe('alert card', () => {
 
   it('acknowledges through the API action', async () => {
     render(<AlertCard alert={alert(1)} lang="en" actions={actions} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Acknowledge' }));
+    fireEvent.click(screen.getByRole('button', { name: /Got it/ }));
     await waitFor(() => expect(actions.acknowledge).toHaveBeenCalledWith(1));
   });
 

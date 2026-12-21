@@ -18,7 +18,7 @@
 .bc-callout-danger svg { color: var(--danger); }
 
 /* Create / edit form */
-.bc-form-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 20px; align-items: start; }
+.bc-form-wrap { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 820px; gap: 20px; align-items: start; }
 .bc-form { display: grid; gap: 18px; min-width: 0; }
 .bc-preview { position: sticky; top: calc(var(--topbar-h) + 16px); display: grid; gap: 10px; min-width: 0; }
 .bc-h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
@@ -102,4 +102,56 @@
   .bc-stat-card .stat-value { font-size: 1.3rem; }
   .bc-fieldset { padding: 12px; }
   .bc-addlang { max-width: 100%; width: 100%; }
+}
+
+/* ---- Simplified flow: steps, live audience, filters, "More" menu ---- */
+.bc-form { display: grid; gap: 16px; }
+.bc-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; counter-reset: none; }
+.bc-steps li button {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: 0.82rem;
+  font-weight: 600; text-align: left; cursor: pointer; min-height: 40px;
+}
+.bc-steps li button:disabled { cursor: default; opacity: 0.75; }
+.bc-steps li.current button { border-color: var(--green); color: var(--forest); background: var(--green-50); }
+.bc-steps li.done button { color: var(--ink-2); }
+.bc-step-num {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.75rem;
+  background: var(--surface-sunken); color: var(--ink-2);
+}
+.bc-steps li.current .bc-step-num { background: var(--green); color: #fff; }
+.bc-steps li.done .bc-step-num { background: var(--forest); color: #fff; }
+.bc-form-nav { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+.bc-more { border: 1px dashed var(--line-strong); border-radius: var(--r-md); padding: 10px 12px; display: grid; gap: 10px; }
+.bc-more > summary { cursor: pointer; font-weight: 600; color: var(--ink-2); font-size: 0.88rem; }
+.bc-more:not([open]) { gap: 0; }
+.bc-audience-box {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-md);
+  background: var(--green-50); border: 1px solid var(--line); color: var(--forest);
+}
+.bc-audience-box.zero { background: var(--danger-50); color: var(--danger); }
+.bc-audience-box .muted { margin-top: 2px; font-size: 0.85rem; }
+.bc-review-count { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+.bc-review-count .stat-value { font-size: 2.2rem; line-height: 1; color: var(--forest); }
+.bc-inline-preview { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-md); background: var(--surface-sunken); }
+.bc-filters { flex-wrap: wrap; gap: 8px; }
+.bc-filters .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.bc-stat-link { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.bc-stat-link:hover { border-color: var(--green); box-shadow: var(--shadow-sm); }
+.bc-more-menu { position: relative; }
+.bc-more-menu > summary { list-style: none; cursor: pointer; }
+.bc-more-menu > summary::-webkit-details-marker { display: none; }
+.bc-menu {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 220px; display: grid; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-md);
+}
+.bc-menu button {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 0; background: none; font: inherit; color: var(--ink);
+  text-align: left; border-radius: var(--r-sm); cursor: pointer; min-height: 40px;
+}
+.bc-menu button:hover { background: var(--surface-sunken); }
+@media (max-width: 720px) {
+  .bc-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bc-steps li button { flex-direction: column; justify-content: center; gap: 4px; font-size: 0.68rem; text-align: center; padding: 6px 4px; }
+  .bc-menu { left: auto; right: 0; }
 }

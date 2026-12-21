@@ -34,10 +34,13 @@ export default function useLiveWeather(farmProfile) {
   const id = farmProfile?.regionId;
   const gps = farmProfile?.weatherGPS;
   const gpsKey = gps ? gps.join(',') : '';
+  // A signed-in farmer's registered district (geocoded) is preferred over the region's sample town.
+  const registered = farmProfile?.weatherPlace;
+  const regKey = registered ? registered.join(',') : '';
   const town = useMemo(
-    () => (gps ? ['Device location', gps.join(', '), ...gps] : towns[id]),
+    () => (gps ? ['Device location', gps.join(', '), ...gps] : registered || towns[id]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [id, gpsKey]
+    [id, gpsKey, regKey]
   );
   const supported = Array.isArray(town);
   const place = useMemo(() => {

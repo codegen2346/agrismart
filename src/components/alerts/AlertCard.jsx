@@ -6,7 +6,8 @@ import { getAlertT, SEVERITY_BADGE } from '../../utils/alertStrings';
 import { attachmentUrl, myFeedback, sendFeedback } from '../../services/alertsApi';
 import { useCropNames } from './useCropNames';
 
-const FEEDBACK_TYPES = ['received', 'understood', 'need_assistance', 'affected', 'observation'];
+// 'received' is covered by the "Got it" button, so it is not offered again here.
+const FEEDBACK_TYPES = ['understood', 'need_assistance', 'affected', 'observation'];
 
 export function speechTextFor(alert, at) {
   const c = alert.content;
@@ -14,7 +15,7 @@ export function speechTextFor(alert, at) {
 }
 
 function FeedbackForm({ alert, at }) {
-  const [type, setType] = useState('received');
+  const [type, setType] = useState('understood');
   const [text, setText] = useState('');
   const [state, setState] = useState({ busy: false, msg: '', err: '' });
   const [sent, setSent] = useState([]);
@@ -65,6 +66,10 @@ export default function AlertCard({ alert, lang, actions, expanded: expandedProp
   useEffect(() => { setShownLang(alert.content.language); }, [alert.content.language]);
   useEffect(() => () => stopSpeech(), []);
   useEffect(() => { if (expandedProp) setExpanded(true); }, [expandedProp]);
+  // Opening an alert from the bell counts as reading it.
+  useEffect(() => {
+    if (expandedProp && alert.active && !alert.read_at) actions.markRead(alert.id).catch(() => {});
+  }, [expandedProp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const version = alert.versions[shownLang] || alert.versions.en;
   const view = { ...alert, content: { ...alert.content, ...version, language: shownLang } };
@@ -96,6 +101,7 @@ export default function AlertCard({ alert, lang, actions, expanded: expandedProp
   };
 
   const cropLabel = (alert.crops || []).length ? alert.crops.map((c) => crops(c, lang)).join(', ') : at.allCrops;
+  const acked = Boolean(alert.acknowledged_at);
   return (
     <article className={`al-card sev-${alert.severity} ${isUnread && active ? 'unread' : ''} ${highlight ? 'highlight' : ''}`}
              aria-labelledby={`al-title-${alert.id}`} data-testid={`alert-${alert.id}`}>
@@ -104,66 +110,71 @@ export default function AlertCard({ alert, lang, actions, expanded: expandedProp
           <span className={`badge ${SEVERITY_BADGE[alert.severity]}`}>
             {alert.severity === 'critical' || alert.severity === 'warning' ? <AlertTriangle size={12} /> : <Info size={12} />} {at.severity[alert.severity]}
           </span>
-          <span className="badge badge-info">{at.categories[alert.category]}</span>
+          <span className="badge badge-neutral">{at.categories[alert.category]}</span>
           {alert.is_test && <span className="badge badge-warning">{at.testMsg}</span>}
           {!active && <span className="badge">{at.statusNames[alert.status] || alert.status}</span>}
-          {active && <span className={`al-dot ${isUnread ? 'on' : ''}`} aria-label={isUnread ? at.unread : at.read} />}
+          {active && isUnread && <span className="al-new">{at.unread}</span>}
         </div>
         <h4 id={`al-title-${alert.id}`} className="al-title">{view.content.title}</h4>
         {alert.version > 1 && <p className="al-note">{at.version}: {alert.correction_note}</p>}
       </header>
 
       <p className="al-desc">{view.content.description}</p>
-      <div className="al-action"><strong>{at.action}:</strong> {view.content.recommended_action}</div>
+      <div className="al-action"><strong>{at.whatToDo}:</strong> {view.content.recommended_action}</div>
       {alert.content.fallback && shownLang === 'en' && lang === 'te' && <p className="al-note">{at.fallbackLang}</p>}
       {alert.origin === 'weather_assisted' && <p className="al-note"><Info size={14} /> {at.forecastBased}</p>}
 
-      <dl className="al-meta">
-        <div><dt>{at.issuedBy}</dt><dd>{alert.issuing_officer.name} · {alert.issuing_officer.designation}</dd></div>
-        <div><dt>{at.target}</dt><dd>{alert.target_summary}</dd></div>
-        <div><dt>{at.crops}</dt><dd>{cropLabel}</dd></div>
-        <div><dt>{at.published}</dt><dd>{formatIST(alert.published_at, lang)}</dd></div>
-        <div><dt>{at.expires}</dt><dd>{formatIST(alert.expires_at, lang)}</dd></div>
-        <div><dt>{at.sourceLabel}</dt><dd>{alert.source_name}</dd></div>
-        <div><dt>{at.status}</dt><dd>
-          {isUnread ? at.unread : at.read}
-          {alert.requires_acknowledgement && (alert.acknowledged_at ? ` · ${at.acked} (${formatIST(alert.acknowledged_at, lang)})` : ` · ${at.ackNeeded}`)}
-        </dd></div>
-      </dl>
+      <p className="al-byline">
+        {at.from} <strong>{alert.issuing_officer.name}</strong> · {at.validUntil} {formatIST(alert.expires_at, lang)}
+      </p>
 
       <div className="al-actions">
-        {active && isUnread && <button type="button" className="btn btn-outline al-touch" disabled={busy} onClick={() => run(() => actions.markRead(alert.id))}>{at.markRead}</button>}
-        {active && !alert.acknowledged_at && (
+        {active && !acked && (
           <button type="button" className="btn btn-primary al-touch" disabled={busy} onClick={() => run(() => actions.acknowledge(alert.id))}>
-            <CheckCircle2 size={16} /> {at.ack}
+            <CheckCircle2 size={16} /> {at.gotIt}
           </button>
         )}
-        {alert.acknowledged_at && <span className="badge badge-success al-acked"><CheckCircle2 size={14} /> {at.acked}</span>}
-        <button type="button" className="btn btn-secondary al-touch" onClick={listen} aria-pressed={speaking}>
-          {speaking ? <Square size={15} /> : <Volume2 size={15} />} {speaking ? at.stop : at.listen}
+        {acked && <span className="badge badge-success al-acked"><CheckCircle2 size={14} /> {at.gotItDone}</span>}
+        <button type="button" className="btn btn-secondary al-touch al-listen" onClick={listen} aria-pressed={speaking}
+                aria-label={speaking ? at.stop : at.listen} title={speaking ? at.stop : at.listen}>
+          {speaking ? <Square size={16} /> : <Volume2 size={16} />}
         </button>
-        {Object.keys(alert.versions).length > 1 && (
-          <select className="form-select al-lang" value={shownLang} aria-label={at.languageShown} onChange={(e) => { stopSpeech(); setSpeaking(false); setShownLang(e.target.value); }}>
-            {Object.keys(alert.versions).map((l) => <option key={l} value={l}>{l === 'te' ? 'తెలుగు' : l === 'en' ? 'English' : l}</option>)}
-          </select>
-        )}
-        {alert.source_url && (
-          <a className="btn btn-outline al-touch" href={alert.source_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /> {at.source}</a>
-        )}
-        {alert.has_attachment && (
-          <a className="btn btn-outline al-touch" href={attachmentUrl(alert.id)} target="_blank" rel="noopener noreferrer"><Paperclip size={15} /> {at.attachment}</a>
-        )}
-        {alert.can_dismiss && (
-          <button type="button" className="btn btn-outline al-touch" disabled={busy} onClick={() => run(() => actions.dismiss(alert.id))}><EyeOff size={15} /> {at.dismiss}</button>
-        )}
-        <button type="button" className="btn btn-outline al-touch" aria-expanded={expanded} onClick={toggleDetails}>
-          {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />} {expanded ? at.hide : at.details}
+        <button type="button" className="btn btn-ghost al-touch" aria-expanded={expanded} onClick={toggleDetails}>
+          {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />} {expanded ? at.less : at.more}
         </button>
       </div>
       {msg && <p className="al-note" role="status">{msg}</p>}
 
       {expanded && (
         <div className="al-details">
+          <dl className="al-meta">
+            <div><dt>{at.issuedBy}</dt><dd>{alert.issuing_officer.name} · {alert.issuing_officer.designation}</dd></div>
+            <div><dt>{at.target}</dt><dd>{alert.target_summary}</dd></div>
+            <div><dt>{at.crops}</dt><dd>{cropLabel}</dd></div>
+            <div><dt>{at.published}</dt><dd>{formatIST(alert.published_at, lang)}</dd></div>
+            <div><dt>{at.expires}</dt><dd>{formatIST(alert.expires_at, lang)}</dd></div>
+            <div><dt>{at.sourceLabel}</dt><dd>{alert.source_name}</dd></div>
+            <div><dt>{at.status}</dt><dd>
+              {isUnread ? at.unread : at.read}
+              {acked ? ` · ${at.gotItDone} (${formatIST(alert.acknowledged_at, lang)})` : alert.requires_acknowledgement ? ` · ${at.ackNeeded}` : ''}
+            </dd></div>
+          </dl>
+          <div className="al-actions">
+            {Object.keys(alert.versions).length > 1 && (
+              <select className="form-select al-lang" value={shownLang} aria-label={at.languageShown} onChange={(e) => { stopSpeech(); setSpeaking(false); setShownLang(e.target.value); }}>
+                {Object.keys(alert.versions).map((l) => <option key={l} value={l}>{l === 'te' ? 'తెలుగు' : l === 'en' ? 'English' : l}</option>)}
+              </select>
+            )}
+            {alert.source_url && (
+              <a className="btn btn-outline al-touch" href={alert.source_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /> {at.source}</a>
+            )}
+            {alert.has_attachment && (
+              <a className="btn btn-outline al-touch" href={attachmentUrl(alert.id)} target="_blank" rel="noopener noreferrer"><Paperclip size={15} /> {at.attachment}</a>
+            )}
+            {alert.can_dismiss && (
+              <button type="button" className="btn btn-outline al-touch" disabled={busy} onClick={() => run(() => actions.dismiss(alert.id))}><EyeOff size={15} /> {at.dismiss}</button>
+            )}
+          </div>
           {alert.weather_basis && (
             <div className="al-basis">
               <strong>{alert.weather_basis.source}</strong> · {alert.weather_basis.location} · {formatIST(alert.weather_basis.fetched_at, lang)}

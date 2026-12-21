@@ -14,9 +14,18 @@ Agricultural Extension Officers publish advisories and warnings that reach the i
 
 The role is read from the database on every request. Changing frontend state, such as `role: 'admin'` in React, grants nothing, because every officer endpoint checks the server session.
 
-## Officer workflow (Officer Portal → Broadcast Alerts)
+## Officer workflow (Officer Portal)
 
-1. **Create Alert.**
+The portal has four sections: **Overview**, **New alert**, **Alerts** (filter chips: Live, Scheduled, Drafts, All sent) and **Responses**. Officers see plain statuses: Live (published), Ended (expired), Withdrawn (revoked) and Replaced by correction (superseded).
+
+**One-tap creation.** Two buttons create a real alert record (a server-side draft) in one tap and open its confirmation screen with the real recipient count:
+
+- **Broadcast alert** on an Overview surveillance row. The rows are sample data, so the alert is marked TEST and placed in the officer's own districts; the alert goes to the district and crop the row shows.
+- **Create test alert for Farmer A** (demo officer accounts only).
+
+Publishing still needs one confirm tap (**Publish to N farmers**), and it is blocked when N is 0.
+
+1. **New alert: four steps.** The steps are Message → Who gets it → When → Review & publish. "Who gets it" shows a live sentence and count, for example "Rice (Paddy) farmers in Srikakulam · 1 farmer will receive this alert". Rarely used fields sit under "More options". "Preview as farmer" toggles the farmer view.
    - Fields: title, category, severity, description, recommended action, and optional Telugu and other-language versions (officer-entered; there is no automatic translation).
    - Targeting: all farmers in the jurisdiction, or a filter on state, district, village, agricultural region, crop and season.
    - Also: source name and URL, publish now or schedule, expiry, "requires acknowledgement", a TEST flag, and an optional PNG, JPEG or PDF attachment of at most 2 MB.
@@ -31,10 +40,11 @@ The role is read from the database on every request. Changing frontend state, su
 3. **Publish or schedule.**
    - Publishing creates one inbox (recipient) row per eligible farmer, storing a snapshot of district and crops. The request carries a `client_request_id` and publication is a conditional update, so a double-click never sends twice.
    - Scheduled alerts are published by the server-side scheduler. Recipients are calculated at publication time.
-4. **Manage.** The Active, Scheduled, History and Drafts tabs offer:
-   - **Revoke** (with a reason): the alert leaves farmers' active feeds, and farmers see a withdrawal notice for 7 days.
-   - **Issue correction**: publishes a new version to the same recipients and marks the original as superseded. Published text is never edited in place.
-   - **Extend** validity (audited), **Cancel** a scheduled alert, **Duplicate as draft**, **History** (audit trail).
+4. **Manage.** On the Alerts page each card offers:
+   - **Withdraw** (revoke, with a reason): the alert leaves farmers' active feeds, and farmers see a withdrawal notice for 7 days.
+   - **Correct**: publishes a new version to the same recipients and marks the original as superseded. Published text is never edited in place.
+   - **Cancel** a scheduled alert.
+   - The **More** menu has **Extend validity** (audited), **Responses & analytics**, **Duplicate as draft** and **History** (the audit trail).
 5. **Analytics.** Explained under "Analytics definitions" below.
 6. **Farmer responses.** Assistance requests, "affected" reports and observations appear in a follow-up queue that can be marked resolved. Observations are labelled **unverified** until the officer marks them verified or not confirmed. No outbreak is ever declared automatically.
 
@@ -67,13 +77,15 @@ Rules for these drafts:
 - **New alerts** arrive **without refreshing** and trigger a small, non-blocking "New alert" notice.
 - **Critical banner.** Unacknowledged critical alerts show a non-modal banner at the top. It disappears once the farmer acknowledges. No audio plays automatically.
 - **Inbox ("Officer Alerts" tab).**
-  - Filters: active or all, unread or read, and category, plus search.
-  - Actions: mark all read, mark read, acknowledge, dismiss and listen/stop, plus links to view the source and the attachment.
-  - Each alert shows its title, category, severity, description, action, issuing officer, target area, crops, published and expiry times (IST), source and read/acknowledgement status.
+  - Live alerts are listed first. The Active / All switch stays visible; unread/read, category, search and "mark all read" are behind a **Filter** button. Withdrawal notices follow the live alerts, newest two shown and older ones folded away.
+  - Each card is short: severity and category tags, title, message, "What to do", and one line "From <officer> · valid until <IST time>".
+  - It has one main button, **Got it** (acknowledge, which also marks the alert read), plus a speaker button (listen/stop, never automatic) and **Details**.
+  - **Details** holds the issuing officer and designation, target area, crops, published and expiry times, source, read status, language switch, source link, attachment, dismiss and the response form. Opening Details, or opening an alert from the bell, marks it read.
   - Dismissing is not allowed for critical alerts or for alerts that require acknowledgement and are still unacknowledged.
+- **One farm location.** For a signed-in farmer with a confirmed farm, the dashboard, header and weather use the same registered location as alert targeting (the district is geocoded via Open-Meteo for weather). Choosing another region on the dashboard only changes what the dashboard shows; it never changes alert targeting.
 - **Language.** The farmer sees the version in their preferred language when the officer wrote one. Otherwise they see English, with a note saying so. A switch allows comparing versions.
-- **Responses.** Available responses: *Alert received*, *I understand*, *Need assistance*, *Affected*, *Local observation*.
-  - *Need assistance* reveals the farmer's name to the officer, and the farmer is told so before sending.
+- **Responses** (under Details): *I understand*, *I need help*, *My farm is affected*, *Report what I see*. "Alert received" is covered by **Got it**.
+  - *I need help* reveals the farmer's name to the officer, and the farmer is told so before sending.
   - Observations are explicitly marked as unverified.
 - **Offline guests.** The offline mode, used when the backend is unreachable, shows a message instead of alerts.
 
@@ -88,7 +100,7 @@ Times are stored in UTC and displayed in IST (Asia/Kolkata). Officer input field
 | Published inbox records | Recipient rows created at publication | Not that a device received anything |
 | Delivered to app | The farmer's AgriSmart app fetched the alert and posted a delivery receipt | Not SMS, push or other delivery |
 | Viewed | The farmer marked it read or opened its details | — |
-| Acknowledged | The farmer pressed Acknowledge | — |
+| Acknowledged | The farmer pressed "Got it" (acknowledge; this also marks the alert read) | — |
 | Unread | Inbox records not yet viewed | — |
 
 All numbers are computed from database rows when requested. None are estimated or randomised.

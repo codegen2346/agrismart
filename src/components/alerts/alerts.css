@@ -100,3 +100,12 @@
 @media (max-width: 520px) {
   .al-dropdown { position: fixed; left: 16px; right: 16px; top: 72px; width: auto; max-height: calc(100vh - 96px); overflow-y: auto; }
 }
+
+/* Simplified farmer card */
+.al-byline { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); }
+.al-byline strong { color: var(--ink-2); font-weight: 600; }
+.al-new { font-size: 0.7rem; font-weight: 700; color: var(--forest); background: var(--green-50); border-radius: var(--r-full); padding: 2px 8px; }
+.al-listen { min-width: 44px; justify-content: center; padding-left: 10px; padding-right: 10px; }
+.al-card .al-actions { margin-top: 12px; }
+.al-withdrawn details { margin-top: 6px; }
+.al-withdrawn details summary { cursor: pointer; font-size: 0.85rem; }

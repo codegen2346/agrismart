@@ -23,6 +23,7 @@ import CriticalAlertBanner from './components/alerts/CriticalAlertBanner';
 import { AlertsProvider } from './hooks/useFarmerAlerts';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { REGIONS, LIVE_MANDI_PRICES } from './data/agriData';
+import { geocode } from './services/weatherApi';
 
 function AppContent() {
   const [currentLang, setLang] = useState('en');
@@ -49,6 +50,31 @@ function AppContent() {
     season: 'Rabi',
     npk: REGIONS[0].npkDefault
   });
+
+  // One farm location everywhere: a signed-in farmer's confirmed, server-registered farm drives the
+  // dashboard, header and weather (the same location officer alerts are targeted at).
+  const regFarm = currentUser?.role === 'farmer' && !currentUser.offline && currentUser.farm?.location_confirmed ? currentUser.farm : null;
+  const regKey = regFarm ? `${regFarm.state}|${regFarm.district}|${regFarm.village || ''}|${regFarm.region_id}|${regFarm.season}` : '';
+  useEffect(() => {
+    if (!regFarm) return undefined;
+    const region = REGIONS.find((r) => r.id === regFarm.region_id);
+    const season = regFarm.season ? regFarm.season[0].toUpperCase() + regFarm.season.slice(1) : null;
+    setFarmProfile((p) => ({
+      ...p,
+      ...(region ? { regionId: region.id, npk: region.npkDefault } : {}),
+      locationName: [regFarm.village, regFarm.district, regFarm.state].filter(Boolean).join(', '),
+      ...(['Kharif', 'Rabi', 'Zaid'].includes(season) ? { season } : {}),
+      weatherGPS: null,
+    }));
+    let cancelled = false;
+    geocode(regFarm.district).then((r) => {
+      const hit = (r.results || []).find((x) => (x.state || '').toLowerCase() === regFarm.state.toLowerCase());
+      if (!cancelled && hit) {
+        setFarmProfile((p) => ({ ...p, weatherPlace: [regFarm.district, regFarm.state, hit.latitude, hit.longitude] }));
+      }
+    }).catch(() => {});   // weather then falls back to the region's representative town
+    return () => { cancelled = true; };
+  }, [regKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Session activity log (real, in-session events shown on the Dashboard)
   const [activities, setActivities] = useState([]);

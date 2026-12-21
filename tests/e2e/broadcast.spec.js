@@ -14,14 +14,30 @@ async function noHorizontalScroll(page) {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
-// Officer portal: the sidebar (desktop) or bottom bar (mobile) opens the broadcast pages; inside, a segmented
-// control with Create / Active / Scheduled / Drafts / History / Analytics tabs switches between them.
+// Officer portal: four sections (Overview / New alert / Alerts / Responses) in the sidebar (desktop)
+// or the bottom bar (mobile). The Alerts page has Live / Scheduled / Drafts / All sent filter chips.
+
+async function officerNav(page, label) {
+  const side = page.locator('.sidebar .nav-item').filter({ hasText: label });
+  if (await side.isVisible()) await side.click();
+  else await page.locator('.bottom-nav button').filter({ hasText: label }).click();
+}
 
 async function openCreateAlert(page) {
-  const side = page.locator('.sidebar .nav-item').filter({ hasText: 'Create Alert' });
-  if (await side.isVisible()) await side.click();
-  else await page.locator('.bottom-nav button').filter({ hasText: 'Create' }).click();
+  await officerNav(page, 'New alert');
   await expect(page.getByLabel('Alert title')).toBeVisible();
+}
+
+const next = (page) => page.getByRole('button', { name: /^(Next|Review)/ }).click();
+
+/** Withdraw a live alert from the Alerts page (by alert id, or by a unique title). */
+async function withdraw(officer, which, reason) {
+  await officerNav(officer, 'Alerts');
+  const row = typeof which === 'number' ? officer.getByTestId(`officer-alert-${which}`) : officer.locator('article', { hasText: which });
+  await row.getByRole('button', { name: 'Withdraw' }).click();
+  await row.getByLabel('Reason').fill(reason);
+  await row.getByRole('button', { name: 'Confirm' }).click();
+  await expect(officer.getByText(/Alert withdrawn/)).toBeVisible();
 }
 
 // Sign-out lives in the profile menu at the top right.
@@ -58,12 +74,16 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   await officer.getByLabel('Severity').selectOption('warning');
   await officer.getByLabel('Alert description').fill('TEST MESSAGE for the demo. Brown planthopper activity reported in nearby paddy fields.');
   await officer.getByLabel('Recommended farmer action').fill('Inspect the base of plants; contact your Agricultural Extension Officer before spraying.');
+  await next(officer);                                                        // step 2: who gets it
   await officer.getByRole('group', { name: 'Target district' }).getByRole('button', { name: 'Srikakulam' }).click();
   await officer.getByRole('group', { name: 'Target crops' }).getByRole('button', { name: 'Rice (Paddy)' }).click();
+  await expect(officer.getByTestId('live-audience')).toContainText('Rice (Paddy) farmers in Srikakulam');
+  await expect(officer.getByTestId('live-audience')).toContainText('1 farmer will receive this alert');
+  await next(officer);                                                        // step 3: when
   await officer.getByLabel('Source name').fill('District Agriculture Office (test)');
-  await officer.getByLabel('Requires acknowledgement from farmers').check();
+  await officer.getByLabel('Ask farmers to confirm they have seen it').check();
   await expect(officer.getByLabel('Mark as TEST message (shown to farmers as a test)')).toBeChecked();
-  await officer.getByRole('button', { name: /Review before publishing/ }).click();
+  await next(officer);                                                        // step 4: review & publish
   await expect(officer.getByTestId('eligible-count')).toHaveText('1');
   await officer.getByTestId('confirm-broadcast').click();
   await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 1 farmer inbox');
@@ -82,21 +102,24 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   const card = fa.locator('article', { hasText: title });
   await expect(card).toBeVisible();
   await expect(card).toContainText('Test Officer (Srikakulam & Kakinada)');
-  await card.getByRole('button', { name: 'Acknowledge' }).click();
-  await expect(card.getByText('Acknowledged').first()).toBeVisible();
+  await card.getByRole('button', { name: 'Got it' }).click();
+  await expect(card.getByText('Got it').first()).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Got it' })).toHaveCount(0);
 
-  // 10: Farmer A requests assistance.
-  await card.getByRole('button', { name: 'View details' }).click();
-  await card.getByRole('radio', { name: 'Need assistance' }).click();
+  // 10: Farmer A asks for help.
+  await card.getByRole('button', { name: 'Details' }).click();
+  await card.getByRole('radio', { name: 'I need help' }).click();
   await card.getByLabel('Optional description').fill(help);
   await card.getByRole('button', { name: 'Send' }).click();
   await expect(card.getByText('Response sent to the officer.')).toBeVisible();
 
   // 9 + 11: officer analytics and the assistance request.
-  await officer.getByRole('tab', { name: /^Active$/ }).click();
+  await officerNav(officer, 'Alerts');
   const row = officer.locator('article', { hasText: title });
   await expect(row).toBeVisible();
-  await row.getByRole('button', { name: 'Analytics' }).click();
+  await expect(row.locator('[data-testid^="status-"]')).toHaveText('Live');
+  await row.locator('summary').click();
+  await row.getByRole('menuitem', { name: 'Responses & analytics' }).click();
   const an = officer.getByTestId('alert-analytics');
   await expect(an.getByTestId('funnel-Published inbox records')).toHaveText('1');
   await expect(an.getByTestId('funnel-Acknowledged')).toHaveText('1');
@@ -104,11 +127,7 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   await expect(officer.locator('li', { hasText: help })).toContainText('Test Farmer A');
 
   // 12–13: revoke; it leaves Farmer A's active feed live, with a withdrawal notice.
-  await officer.getByRole('tab', { name: /^Active$/ }).click();
-  await row.getByRole('button', { name: 'Revoke' }).click();
-  await row.getByLabel('Reason').fill(`Demo complete — test alert withdrawn ${stamp}`);
-  await row.getByRole('button', { name: 'Confirm' }).click();
-  await expect(officer.getByText(/Alert revoked/)).toBeVisible();
+  await withdraw(officer, title, `Demo complete — test alert withdrawn ${stamp}`);
   await expect(fa.locator('article', { hasText: title })).toHaveCount(0, { timeout: 30_000 });
   await expect(fa.getByText(`Demo complete — test alert withdrawn ${stamp}`, { exact: false })).toBeVisible();
 
@@ -137,7 +156,7 @@ test('farmer inbox and officer broadcast fit 360px without horizontal scrolling'
   await openCreateAlert(page);
   await expect(page.getByLabel('Alert title')).toBeVisible();
   await noHorizontalScroll(page);
-  await page.getByRole('tab', { name: /^Analytics$/ }).click();
+  await officerNav(page, 'Responses');
   await expect(page.getByText('Farmer responses & follow-up')).toBeVisible();
   await noHorizontalScroll(page);
 });
@@ -157,11 +176,13 @@ test('"Create test alert for Farmer A" button: published alert reaches Farmer A 
 
   await signIn(officer, 'Test Officer \\(Srikakulam & Kakinada\\)');
   await openCreateAlert(officer);
+  // One tap creates the alert (saved as a draft) and opens the confirmation step.
   await officer.getByTestId('fill-test-alert').click();
-  const title = await officer.getByLabel('Alert title').inputValue();
-  expect(title).toMatch(/^TEST: /);
-  await officer.getByRole('button', { name: /Review before publishing/ }).click();
+  await expect(officer.getByTestId('form-notice')).toContainText(/Alert #\d+ created/);
+  const alertId = Number((await officer.getByTestId('form-notice').innerText()).match(/#(\d+)/)[1]);
   await expect(officer.getByTestId('eligible-count')).toHaveText('1');
+  const title = await officer.getByTestId('broadcast-review').locator('dd').first().innerText();
+  expect(title).toMatch(/^TEST: Paddy pest watch/);
   await officer.getByTestId('confirm-broadcast').click();
   await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 1 farmer inbox');
 
@@ -170,12 +191,43 @@ test('"Create test alert for Farmer A" button: published alert reaches Farmer A 
   await fb.waitForTimeout(2000);
   expect(await badge(fb)).toBe(b0);
 
-  // Clean up: revoke the test alert.
-  await officer.getByRole('tab', { name: /^Active$/ }).click();
-  const row = officer.locator('article', { hasText: title });
-  await row.getByRole('button', { name: 'Revoke' }).click();
-  await row.getByLabel('Reason').fill('Test complete — withdrawn');
-  await row.getByRole('button', { name: 'Confirm' }).click();
-  await expect(officer.getByText(/Alert revoked/)).toBeVisible();
+  // Clean up: withdraw the test alert.
+  await withdraw(officer, alertId, 'Test complete — withdrawn');
+  await Promise.all([oc, ac, bc].map((c) => c.close()));
+});
+
+test('overview "Broadcast alert" creates the alert in one tap; one confirm publishes it to matching farmers', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'multi-context flow runs once on desktop');
+  test.setTimeout(120_000);
+  const [oc, ac, bc] = await Promise.all([1, 2, 3].map(() => browser.newContext()));
+  const officer = await oc.newPage();
+  const fa = await ac.newPage();
+  const fb = await bc.newPage();
+  await signIn(fa, 'Test Farmer A');
+  await signIn(fb, 'Test Farmer B');
+  await expect(fa.getByTestId('notification-bell')).toBeVisible();
+  const badge = async (p) => ((await p.getByTestId('unread-badge').count()) ? Number(await p.getByTestId('unread-badge').innerText()) : 0);
+  const [a0, b0] = [await badge(fa), await badge(fb)];
+
+  await signIn(officer, 'Test Officer \\(Srikakulam & Kakinada\\)');
+  // The sample rows sit in the officer's own districts; the alert goes to the row's district and crop.
+  const blastRow = officer.locator('tr', { hasText: 'Rice Blast' });
+  await expect(blastRow).toContainText('Srikakulam, Andhra Pradesh');
+  await blastRow.getByRole('button', { name: 'Broadcast alert' }).click();
+  await expect(officer.getByTestId('form-notice')).toContainText(/Alert #\d+ created/);
+  const alertId = Number((await officer.getByTestId('form-notice').innerText()).match(/#(\d+)/)[1]);
+  const review = officer.getByTestId('broadcast-review');
+  await expect(review.getByTestId('eligible-count')).toHaveText('1');
+  await expect(review).toContainText('Rice (Paddy) farmers in Srikakulam');
+  const title = await review.locator('dd').first().innerText();
+  expect(title).toBe('TEST: Rice Blast watch for Paddy');
+  await officer.getByTestId('confirm-broadcast').click();
+  await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 1 farmer inbox');
+
+  await expect.poll(() => badge(fa), { timeout: 30_000 }).toBe(a0 + 1);
+  await fb.waitForTimeout(2000);
+  expect(await badge(fb)).toBe(b0);   // cotton farmer in the same district: not targeted
+
+  await withdraw(officer, alertId, 'Test complete — withdrawn');
   await Promise.all([oc, ac, bc].map((c) => c.close()));
 });

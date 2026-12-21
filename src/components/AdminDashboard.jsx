@@ -1,18 +1,29 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Users, AlertTriangle, TrendingUp, Cpu, Plus, MapPin, FilePlus, Send, Megaphone } from 'lucide-react';
 import { speakText } from '../utils/speech';
 import BroadcastCenter from './broadcast/BroadcastCenter';
+import { useAuth } from '../context/AuthContext';
 
 // Map surveillance crop labels to crop-catalogue ids used for alert targeting.
-const CROP_IDS = { Paddy: 'rice', 'Bt Cotton': 'cotton', Wheat: null };
+const CROP_IDS = { Paddy: 'rice', 'Bt Cotton': 'cotton' };
 
 export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLang, view = 'overview', setView = () => {} }) {
-  // Demo Outbreak Alerts
-  const [outbreaks, setOutbreaks] = useState([
-    { id: 1, disease: 'Yellow Stripe Rust', crop: 'Wheat', region: 'Ludhiana, Punjab', severity: 'High', reportedCases: 42, status: 'Active Warning' },
-    { id: 2, disease: 'Bacterial Leaf Blight', crop: 'Paddy', region: 'Karnal, Haryana', severity: 'Moderate', reportedCases: 18, status: 'Under Control' },
-    { id: 3, disease: 'Cotton Leaf Curl Virus', crop: 'Bt Cotton', region: 'Rajkot, Gujarat', severity: 'High', reportedCases: 65, status: 'Broadcast Alert Sent' }
-  ]);
+  // Sample surveillance rows, placed in the officer's own districts so that "Broadcast alert" sends the
+  // alert to exactly the district (and crop) the row shows. Officers can only broadcast inside their jurisdiction.
+  const { currentUser } = useAuth();
+  const jur = currentUser?.jurisdiction || {};
+  const outbreaks = useMemo(() => {
+    const ds = jur.districts?.length ? jur.districts : [null];
+    const place = (i) => {
+      const d = ds[i % ds.length];
+      return { district: d, region: [d, jur.state].filter(Boolean).join(', ') || 'Your area' };
+    };
+    return [
+      { id: 1, disease: 'Rice Blast', crop: 'Paddy', ...place(0), severity: 'High', reportedCases: 42, status: 'Active warning' },
+      { id: 2, disease: 'Bacterial Leaf Blight', crop: 'Paddy', ...place(1), severity: 'Moderate', reportedCases: 18, status: 'Under control' },
+      { id: 3, disease: 'Cotton Leaf Curl Virus', crop: 'Bt Cotton', ...place(0), severity: 'High', reportedCases: 65, status: 'Spreading' },
+    ];
+  }, [jur.state, jur.districts]);
 
   // Demo Farmer Directory
   const farmers = [
@@ -54,13 +65,30 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
   };
 
   // Opens a real alert draft form prefilled from the row. Nothing is sent until the officer reviews and confirms.
+  // One tap on "Broadcast alert" creates the alert (saved as a draft on the server) and opens its
+  // confirmation screen with the real recipient count. Publishing still needs the officer's confirm tap.
+  // The surveillance rows are sample data, so the alert is marked TEST. It is aimed at the row's
+  // district and crop.
   const handleBroadcastAlert = (ob) => {
+    const crop = CROP_IDS[ob.crop];
+    const high = ob.severity === 'High';
     setBroadcastPrefill({
-      title: `${ob.disease} risk in ${ob.crop}`,
-      category: 'crop_disease',
-      description: '',
-      crops: CROP_IDS[ob.crop] ? [CROP_IDS[ob.crop]] : [],
+      autoCreate: true,
       nonce: Date.now(),
+      fields: {
+        title: `TEST: ${ob.disease} watch for ${ob.crop}`,
+        category: 'crop_disease',
+        severity: high ? 'warning' : 'advisory',
+        description: `${ob.disease} has been reported in ${ob.crop} (${ob.reportedCases} farms, ${ob.region}). This is a TEST based on sample surveillance data, not a confirmed outbreak.`,
+        recommended_action: `Check your ${ob.crop} crop for signs of ${ob.disease}. Contact your Agricultural Extension Officer before applying any pesticide.`,
+        audience: crop || ob.district ? 'filtered' : 'all',
+        districts: ob.district ? [ob.district] : [],
+        crops: crop ? [crop] : [],
+        source_name: 'Disease surveillance (sample data)',
+        requires_acknowledgement: high,
+        is_test: true,
+        publishMode: 'now',
+      },
     });
     setView('create');
   };
@@ -155,7 +183,7 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
                           className="btn btn-secondary btn-sm"
                           onClick={() => handleBroadcastAlert(ob)}
                         >
-                          <Send size={13} /> Create alert
+                          <Send size={13} /> Broadcast alert
                         </button>
                       </td>
                     </tr>
@@ -292,7 +320,7 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
               Opens the Broadcast Alerts form. Alerts reach farmers’ AgriSmart inboxes in your jurisdiction after you review and confirm.
             </p>
             <button className="btn btn-secondary btn-block" onClick={openWeatherAdvisory}>
-              <Megaphone size={15} /> Create weather advisory
+              <Megaphone size={15} /> Write weather advisory
             </button>
           </section>
         </aside>

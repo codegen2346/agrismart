@@ -20,7 +20,7 @@ export default function FarmProfileBar({ farmProfile, setFarmProfile, currentLan
     if (regionObj) {
       setFarmProfile(prev => ({
         ...prev,
-        weatherGPS: null, regionId: regionObj.id,
+        weatherGPS: null, weatherPlace: null, regionId: regionObj.id,
         locationName: regionObj.name,
         soilType: SOIL_TYPES.find(s => s.name.toLowerCase().includes(regionObj.soil.split(' ')[0].toLowerCase()))?.id || prev.soilType,
         npk: regionObj.npkDefault
