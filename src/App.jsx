@@ -16,6 +16,9 @@ import NDVIMap from './components/NDVIMap';
 import AgriChatbot from './components/AgriChatbot';
 import SoilHealthCardModal from './components/SoilHealthCardModal';
 import AuthPage from './components/AuthPage';
+import AlertsInbox from './components/alerts/AlertsInbox';
+import CriticalAlertBanner from './components/alerts/CriticalAlertBanner';
+import { AlertsProvider } from './hooks/useFarmerAlerts';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { REGIONS, LIVE_MANDI_PRICES } from './data/agriData';
 import { Sprout, Heart, ShieldCheck, LogOut } from 'lucide-react';
@@ -25,8 +28,9 @@ function AppContent() {
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('cropRec');
   const [isSoilCardOpen, setIsSoilCardOpen] = useState(false);
+  const [alertFocus, setAlertFocus] = useState(null);
 
-  const { currentUser, logout } = useAuth();
+  const { currentUser, checking, logout } = useAuth();
 
   // Dynamic Mandi Prices State managed at top level
   const [mandiPrices, setMandiPrices] = useState(LIVE_MANDI_PRICES);
@@ -52,6 +56,7 @@ function AppContent() {
 
   // 1. ENTRY ROUTE CHECK: If user is not logged in, render the AuthPage directly!
   if (!currentUser) {
+    if (checking) return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }} role="status">Loading AgriSmart…</div>;
     return <AuthPage currentLang={currentLang} setLang={setLang} />;
   }
 
@@ -141,12 +146,18 @@ function AppContent() {
         return <GovernmentSchemes farmProfile={farmProfile} currentLang={currentLang} />;
       case 'iot':
         return <IoTSimulator farmProfile={farmProfile} currentLang={currentLang} />;
+      case 'alerts':
+        return <AlertsInbox lang={currentLang} focusId={alertFocus} />;
       default:
         return <CropRecommendation farmProfile={farmProfile} currentLang={currentLang} />;
     }
   };
 
+  const openAlerts = (id) => { setAlertFocus(id || null); setActiveTab('alerts'); };
+
   return (
+    // Keyed per user: logging out unmounts the provider, closing the alert stream and clearing that farmer's data.
+    <AlertsProvider key={currentUser.id ?? 'offline'} user={currentUser}>
     <div style={{ maxWidth: '1440px', margin: '0 auto', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       
       {/* Header */}
@@ -157,6 +168,7 @@ function AppContent() {
         setDarkMode={setDarkMode}
         farmProfile={farmProfile}
         onVoiceSearch={handleVoiceSearchRoute}
+        onOpenAlerts={openAlerts}
       />
 
       {/* Navigation Tabs */}
@@ -173,6 +185,9 @@ function AppContent() {
         currentLang={currentLang}
         onOpenSoilCard={() => setIsSoilCardOpen(true)}
       />
+
+      {/* Critical officer alerts (non-modal) and new-alert notice */}
+      <CriticalAlertBanner lang={currentLang} onOpen={openAlerts} />
 
       {/* Main Advisory Feature Workspace */}
       <main style={{ flex: 1 }}>
@@ -219,6 +234,7 @@ function AppContent() {
       </footer>
 
     </div>
+    </AlertsProvider>
   );
 }
 

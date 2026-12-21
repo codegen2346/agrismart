@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Sprout, 
   UserCheck, 
@@ -17,34 +17,55 @@ import {
   Cpu 
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { demoAccounts } from '../services/alertsApi';
 import { LANGUAGES } from '../utils/translations';
 
 export default function AuthPage({ currentLang, setLang }) {
-  const { login, signup } = useAuth();
+  const { login, signup, demoLogin, enterOffline } = useAuth();
   const [activeTab, setActiveTab] = useState('farmer'); // 'farmer', 'admin', 'register'
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [location, setLocation] = useState('Ludhiana, Punjab');
+  const [busy, setBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [backendDown, setBackendDown] = useState(false);
+  const [demo, setDemo] = useState({ enabled: false, accounts: [] });
+
+  // Test accounts are listed only when the server runs in development mode.
+  useEffect(() => {
+    demoAccounts().then(setDemo).catch(() => setBackendDown(true));
+  }, []);
+
+  const run = async (fn) => {
+    setBusy(true); setAuthError('');
+    try { await fn(); }
+    catch (err) {
+      if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') setBackendDown(true);
+      setAuthError(err.message);
+    } finally { setBusy(false); }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (activeTab === 'register') {
-      signup({ name, email, role: 'farmer', location });
-    } else if (activeTab === 'admin') {
-      login(email, password, 'admin');
-    } else {
-      login(email, password, 'farmer');
-    }
+    if (activeTab === 'register') run(() => signup({ name, email, password, preferredLanguage: currentLang === 'te' ? 'te' : 'en' }));
+    else run(() => login(email, password, activeTab === 'admin' ? 'admin' : 'farmer'));
   };
 
+  const firstDemo = (role) => demo.accounts.find((a) => a.role === role);
+
   const handleDemoFarmer = () => {
-    login('farmer@agrismart.in', 'demo123', 'farmer');
+    const acc = firstDemo('farmer');
+    if (acc) run(() => demoLogin(acc.email));
+    else if (backendDown) enterOffline();   // earlier frontend-only mode; no alerts, no officer access
+    else setAuthError('No test farmer account is available on this server.');
   };
 
   const handleDemoAdmin = () => {
-    login('admin@agrismart.in', 'admin123', 'admin');
+    const acc = firstDemo('officer');
+    if (acc) run(() => demoLogin(acc.email));
+    else setAuthError(backendDown ? 'The officer portal needs the AgriSmart server. Start the backend and try again.'
+      : 'No test officer account is available on this server.');
   };
 
   return (
@@ -221,6 +242,7 @@ export default function AuthPage({ currentLang, setLang }) {
             <button
               className="btn"
               onClick={handleDemoFarmer}
+              disabled={busy}
               style={{
                 padding: '10px',
                 fontSize: '0.82rem',
@@ -235,6 +257,7 @@ export default function AuthPage({ currentLang, setLang }) {
             <button
               className="btn"
               onClick={handleDemoAdmin}
+              disabled={busy}
               style={{
                 padding: '10px',
                 fontSize: '0.82rem',
@@ -246,6 +269,29 @@ export default function AuthPage({ currentLang, setLang }) {
               <Zap size={14} /> ⚡ Enter as Officer
             </button>
           </div>
+
+          {demo.enabled && demo.accounts.length > 0 && (
+            <details style={{ marginBottom: '14px', fontSize: '0.8rem', color: '#a3ccb8' }}>
+              <summary style={{ cursor: 'pointer' }}>Local test accounts (development only)</summary>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'grid', gap: '6px' }}>
+                {demo.accounts.map((a) => (
+                  <li key={a.email}>
+                    <button type="button" className="btn" disabled={busy} onClick={() => run(() => demoLogin(a.email))}
+                            style={{ width: '100%', justifyContent: 'flex-start', padding: '8px 10px', fontSize: '0.78rem',
+                                     background: 'rgba(255,255,255,0.05)', color: '#e8f5ee', border: '1px solid rgba(52,211,153,0.3)' }}>
+                      {a.role === 'officer' ? <ShieldCheck size={14} /> : <User size={14} />} {a.name} — {a.summary}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {backendDown && (
+            <p role="status" style={{ fontSize: '0.78rem', color: '#fbbf24', margin: '0 0 12px' }}>
+              AgriSmart server not reachable. "Enter as Farmer" opens offline mode (no officer alerts); sign-in and the officer portal need the server.
+            </p>
+          )}
+          {authError && <p role="alert" style={{ fontSize: '0.82rem', color: '#fca5a5', margin: '0 0 12px' }}>{authError}</p>}
 
           <div style={{ textAlign: 'center', margin: '14px 0', fontSize: '0.78rem', color: '#6b9e85', position: 'relative' }}>
             <span>OR SIGN IN WITH EMAIL</span>
@@ -294,6 +340,8 @@ export default function AuthPage({ currentLang, setLang }) {
                 <input
                   type="password"
                   required
+                  minLength={activeTab === 'register' ? 8 : 1}
+                  autoComplete={activeTab === 'register' ? 'new-password' : 'current-password'}
                   placeholder="••••••••"
                   className="form-control"
                   value={password}
@@ -305,6 +353,7 @@ export default function AuthPage({ currentLang, setLang }) {
 
             <button
               type="submit"
+              disabled={busy}
               className={`btn ${activeTab === 'admin' ? 'btn-accent' : 'btn-primary'}`}
               style={{ width: '100%', padding: '12px', marginTop: '10px', fontSize: '0.95rem' }}
             >

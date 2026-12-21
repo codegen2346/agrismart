@@ -3,8 +3,9 @@ import { Sprout, Sun, Moon, Globe, Mic, Volume2, Search, Check, Sparkles, User, 
 import { LANGUAGES, TRANSLATIONS } from '../utils/translations';
 import { startListening, speakText } from '../utils/speech';
 import { useAuth } from '../context/AuthContext';
+import NotificationBell from './alerts/NotificationBell';
 
-export default function Header({ currentLang, setLang, darkMode, setDarkMode, farmProfile, onVoiceSearch }) {
+export default function Header({ currentLang, setLang, darkMode, setDarkMode, farmProfile, onVoiceSearch, onOpenAlerts }) {
   const { currentUser, logout } = useAuth();
   const [isListening, setIsListening] = useState(false);
   const [voiceQuery, setVoiceQuery] = useState('');
@@ -81,6 +82,9 @@ export default function Header({ currentLang, setLang, darkMode, setDarkMode, fa
         {/* Action Controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           
+          {/* Officer alert notifications (farmers with a server session) */}
+          {currentUser?.role === 'farmer' && onOpenAlerts && <NotificationBell lang={currentLang} onOpenInbox={onOpenAlerts} />}
+
           {/* User Auth Profile Pill / Sign Out Button */}
           {currentUser && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

@@ -18,8 +18,10 @@ export async function request(path, { method = 'GET', body, headers = {}, timeou
   try {
     res = await fetch(`${API_BASE}${path}`, {
       method,
-      headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
-      body: body ? JSON.stringify(body) : undefined,
+      // Session cookie (HttpOnly) is sent to the API; the client header is the CSRF guard for writes.
+      headers: { ...(body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), 'X-AgriSmart-Client': 'web', ...headers },
+      body: body ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined,
+      credentials: 'include',
       signal: ctrl.signal,
     });
   } catch {

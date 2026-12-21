@@ -1,0 +1,102 @@
+/* Broadcast alerts — farmer side. Reuses the AgriSmart glass theme variables. */
+.al-touch { min-height: 44px; }
+.al-full { width: 100%; justify-content: center; margin-top: 10px; }
+.al-page { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.al-head { padding: 18px 22px; border-radius: 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+.al-h2 { margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+.al-sub { margin: 4px 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+.al-note { font-size: 0.83rem; color: var(--text-secondary); margin: 6px 0; display: flex; gap: 6px; align-items: flex-start; }
+.al-warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--text-primary); padding: 10px 14px; border-radius: 12px; margin: 0; }
+.al-ok { color: var(--emerald-600); font-size: 0.85rem; margin: 6px 0 0; }
+.al-err { color: var(--rose-600, #e11d48); font-size: 0.85rem; margin: 6px 0 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.al-empty { padding: 18px; color: var(--text-muted); margin: 0; text-align: center; }
+.al-link { background: none; border: 0; color: var(--emerald-600); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+.al-farm { margin: 0; }
+
+.al-bell-wrap { position: relative; }
+.al-bell { position: relative; padding: 6px 10px; min-height: 40px; }
+.al-badge-count { position: absolute; top: -6px; right: -6px; background: #e11d48; color: #fff; border-radius: 999px; font-size: 0.68rem;
+  font-weight: 800; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
+.al-dropdown { position: absolute; right: 0; top: calc(100% + 8px); width: min(360px, calc(100vw - 32px)); z-index: 60; padding: 14px; border-radius: 16px; }
+.al-dropdown-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.al-dd-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-height: 320px; overflow-y: auto; }
+.al-dd-item { width: 100%; text-align: left; display: grid; gap: 4px; padding: 10px; border-radius: 10px; border: 1px solid var(--border-color);
+  background: var(--bg-tertiary); cursor: pointer; color: var(--text-primary); font: inherit; }
+.al-dd-item.unread { border-left: 4px solid var(--emerald-500); font-weight: 700; }
+.al-dd-title { font-size: 0.88rem; }
+.al-dd-time { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; }
+.al-conn { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: var(--bg-tertiary); color: var(--text-secondary); }
+.al-conn.live { color: var(--emerald-600); }
+.al-conn.offline { color: #b45309; }
+
+.al-critical { margin: 0 16px 10px; padding: 12px 16px; border-radius: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  background: rgba(225, 29, 72, 0.12); border: 2px solid #e11d48; color: var(--text-primary); }
+.al-critical-body { flex: 1; min-width: 200px; }
+.al-critical-body p { margin: 4px 0 0; font-size: 0.86rem; }
+.al-toast { position: fixed; right: 16px; bottom: 90px; z-index: 70; padding: 12px 14px; border-radius: 14px; display: flex; gap: 10px;
+  align-items: center; max-width: min(420px, calc(100vw - 32px)); flex-wrap: wrap; }
+.al-icon-btn { background: none; border: 0; cursor: pointer; color: var(--text-muted); min-width: 32px; min-height: 32px; }
+
+.al-toolbar { padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.al-seg { display: inline-flex; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+.al-seg button { background: transparent; border: 0; padding: 8px 12px; min-height: 40px; cursor: pointer; color: var(--text-secondary); font: inherit; font-size: 0.85rem; }
+.al-seg button.on { background: var(--emerald-500); color: #fff; }
+.al-cat { width: auto; min-width: 160px; }
+.al-search { display: flex; gap: 6px; flex: 1; min-width: 200px; }
+.al-list { display: grid; gap: 12px; }
+
+.al-card { padding: 16px; border-radius: 16px; background: var(--bg-glass); border: 1px solid var(--border-color); border-left: 5px solid var(--sky-500); }
+.al-card.sev-advisory { border-left-color: var(--emerald-500); }
+.al-card.sev-warning { border-left-color: #f59e0b; }
+.al-card.sev-critical { border-left-color: #e11d48; }
+.al-card.unread { box-shadow: 0 0 0 1px var(--emerald-500) inset; }
+.al-card.highlight { outline: 3px solid var(--emerald-500); outline-offset: 2px; }
+.al-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.al-dot { width: 10px; height: 10px; border-radius: 50%; background: transparent; }
+.al-dot.on { background: var(--emerald-500); }
+.al-title { margin: 8px 0 4px; font-size: 1.05rem; color: var(--text-primary); overflow-wrap: anywhere; }
+.al-desc { margin: 6px 0; white-space: pre-line; color: var(--text-primary); overflow-wrap: anywhere; }
+.al-action { background: var(--bg-tertiary); padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.al-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 14px; margin: 12px 0; font-size: 0.82rem; }
+.al-meta div { min-width: 0; }
+.al-meta dt { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.al-meta dd { margin: 0; overflow-wrap: anywhere; }
+.al-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.al-actions .btn { font-size: 0.82rem; }
+.al-lang { width: auto; min-height: 44px; }
+.al-acked { padding: 8px 10px; }
+.al-details { margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 12px; display: grid; gap: 12px; }
+.al-basis { font-size: 0.82rem; background: var(--bg-tertiary); padding: 10px; border-radius: 10px; }
+.al-basis ul { margin: 6px 0 0; padding-left: 18px; }
+.al-feedback { display: grid; gap: 8px; }
+.al-feedback h5 { margin: 0; font-size: 0.95rem; }
+.al-chips, .al-crops { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; }
+.al-chip { border: 1px solid var(--border-color); background: var(--bg-tertiary); border-radius: 999px; padding: 8px 12px; min-height: 40px;
+  cursor: pointer; font: inherit; font-size: 0.82rem; color: var(--text-primary); display: inline-flex; align-items: center; gap: 6px; }
+.al-chip.on { background: var(--emerald-500); color: #fff; border-color: var(--emerald-500); }
+.al-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.al-label { display: grid; gap: 4px; font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; }
+.al-profile { padding: 16px; display: grid; gap: 10px; }
+.al-profile h4 { margin: 0; display: flex; gap: 6px; align-items: center; }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.al-check { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; min-height: 44px; }
+.al-withdrawn { padding: 12px 16px; }
+.al-withdrawn h4 { margin: 0 0 6px; display: flex; gap: 6px; align-items: center; font-size: 0.95rem; }
+.al-withdrawn ul { margin: 0; padding-left: 18px; font-size: 0.85rem; }
+
+:focus-visible { outline: 3px solid var(--emerald-500); outline-offset: 2px; }
+
+@media (max-width: 520px) {
+  .al-page { padding: 0 8px 16px; }
+  .al-card { padding: 12px; }
+  .al-search { min-width: 100%; }
+  .al-cat { width: 100%; }
+  .al-actions .btn { flex: 1 1 calc(50% - 8px); justify-content: center; }
+  .al-critical { margin: 0 8px 10px; }
+}
+
+/* Keep the header (and its bell dropdown) above the panels that follow it, which create their own stacking contexts. */
+.glass-panel:has(.al-bell-wrap) { position: relative; z-index: 70; }
+@media (max-width: 520px) {
+  .al-dropdown { position: fixed; left: 16px; right: 16px; top: 72px; width: auto; max-height: calc(100vh - 96px); overflow-y: auto; }
+}
