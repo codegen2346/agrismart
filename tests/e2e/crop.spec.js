@@ -108,3 +108,16 @@ test('existing navigation still works (regression)', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Weather/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: /AI Crop Recommendation/ })).toHaveCount(0);
 });
+
+test('sample farm button runs a real recommendation and labels it as a sample', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter as Farmer/i }).click();
+  await page.getByRole('button', { name: /Try a sample farm/i }).click();
+  await expect(page.getByTestId('sample-note')).toBeVisible();
+  await expect(page.getByText(/Rank #1/).first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('#nitrogen')).toHaveValue('90');
+  await expect(page.locator('#season')).toHaveValue('kharif');
+  await page.locator('#ph').fill('6.8');
+  await expect(page.getByTestId('sample-note')).toHaveCount(0);
+});

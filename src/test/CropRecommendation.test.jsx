@@ -87,4 +87,19 @@ describe('CropRecommendation', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Listen$/ }));
     expect(screen.getByText('Voice playback is not supported in this browser.')).toBeInTheDocument();
   });
+
+  it('runs one labelled sample farm and clears the label when the farmer edits', async () => {
+    render(<CropRecommendation farmProfile={{ landAcres: 3, soilType: 'alluvial', season: 'Rabi' }} currentLang="en" />);
+    const btn = await screen.findByRole('button', { name: /Try a sample farm/ });
+    await waitFor(() => expect(btn).toBeEnabled());
+    fireEvent.click(btn);
+    expect(await screen.findByText('Rice (Paddy)')).toBeInTheDocument();
+    expect(screen.getByTestId('sample-note')).toHaveTextContent(/example inputs, not your farm/);
+    const body = JSON.parse(globalThis.fetch.mock.calls.find(([u]) => String(u).includes('/recommend'))[1].body);
+    expect(body).toMatchObject({ mode: 'advanced', season: 'kharif', soil_type: 'clay_loam',
+      location: { state: 'Andhra Pradesh', district: 'Srikakulam' },
+      soil: { nitrogen: 90, phosphorus: 42, potassium: 43, ph: 6.5, nutrient_unit: 'dataset_scale' } });
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'Telangana' } });
+    expect(screen.queryByTestId('sample-note')).not.toBeInTheDocument();
+  });
 });

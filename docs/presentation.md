@@ -27,7 +27,7 @@ You tell AgriSmart where your farm is, your soil type, the season and how much w
 
 ## 4. Live demo flow
 
-1. Log in as the demo farmer and open **Crop Recommendation**.
+1. Log in as the demo farmer and open **Crop Recommendation**. (Shortcut: **Try a sample farm** fills steps 2–3 with labelled example values and runs them.)
 2. Search "Srikakulam" and pick it. The climate panel fills in: season temperature about 28 °C, season rainfall about 1,190 mm, source ERA5 2016–2025.
 3. Choose **Advanced**: clay loam, Kharif, partial borewell, N 90, P 42, K 43, pH 6.5. Press **Find Suitable Crops**. Rice is #1 (about 83); open **View details** and show the reasons and the score breakdown.
 4. Press **Compare** on two crops to show the charts.

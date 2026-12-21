@@ -5,8 +5,8 @@ Executed 2026-12-21 on Windows 11, Python 3.14.7, Node 24.18.0, Chromium (Playwr
 | Suite | Command | Result |
 |---|---|---|
 | Backend (pytest) | `.venv\Scripts\python -m pytest backend/tests` | **55 passed, 0 failed** |
-| Frontend unit + component (Vitest, jsdom) | `npm test` | **22 passed, 0 failed** |
-| End-to-end (Playwright, desktop + 360×780 mobile) | `npm run test:e2e` (backend running) | **14 passed, 0 failed, 2 skipped** (single-project tests by design) |
+| Frontend unit + component (Vitest, jsdom) | `npm test` | **23 passed, 0 failed** |
+| End-to-end (Playwright, desktop + 360×780 mobile) | `npm run test:e2e` (backend running) | **16 passed, 0 failed, 2 skipped** (single-project tests by design) |
 | Production build | `npm run build` | Succeeds (Vite warns that the main chunk is over 500 kB; pre-existing app + Chart.js) |
 | Lint (new files) | `npx oxlint src/components/CropRecommendation.jsx src/components/crop src/services src/utils/crop*.js src/utils/soilCardParser.js` | 0 warnings. Pre-existing modules still have unused-import warnings and were left untouched. |
 

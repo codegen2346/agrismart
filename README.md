@@ -72,7 +72,7 @@ npm run test:e2e                                # Playwright e2e (backend must b
 npm run build                                   # production build
 ```
 
-Last run (2026-12-21): **55 pytest, 22 Vitest and 14 Playwright tests passed, 0 failed.**
+Last run (2026-12-21): **55 pytest, 23 Vitest and 16 Playwright tests passed, 0 failed.**
 
 ## Environment variables
 

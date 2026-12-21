@@ -129,6 +129,20 @@ export function initialForm(farmProfile = {}) {
   };
 }
 
+// One example farm for the "Try a sample farm" button. These are illustrative inputs (soil values in the
+// AI dataset scale), NOT a real soil test; the UI labels them as such. Climate is fetched live for the location.
+export const SAMPLE_FARM = {
+  mode: 'advanced',
+  fields: {
+    state: 'Andhra Pradesh', district: 'Srikakulam', village: 'Srikakulam', latitude: 18.2989, longitude: 83.8975, elevation: '',
+    farmArea: 3, areaUnit: 'acre', soilType: 'clay_loam', season: 'kharif', previousCrop: '',
+    irrigation: 'partial', irrigationSource: 'borewell', waterAvailability: 'moderate',
+    budget: '', preferredDuration: 'any', objective: '',
+    nitrogen: 90, phosphorus: 42, potassium: 43, ph: 6.5, moisture: '', organicCarbon: '', ec: '', testDate: '',
+    soilCardConfirmed: false, manualClimate: false, temperature: '', humidity: '', annualRainfall: '', seasonRainfall: '',
+  },
+};
+
 export const STATES = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
   'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland',

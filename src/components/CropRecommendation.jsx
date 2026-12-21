@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Compass, Volume2, VolumeX, Mic, Download, Save, History, Sparkles, AlertTriangle, RefreshCw, Loader2, Pencil, MapPin } from 'lucide-react';
+import { Compass, Volume2, VolumeX, Mic, Download, Save, History, Sparkles, AlertTriangle, RefreshCw, Loader2, Pencil, MapPin, FlaskConical } from 'lucide-react';
 import { speakText, stopSpeech, startListening } from '../utils/speech';
 import { getCropT, reasonText, cropName } from '../utils/cropTranslations';
-import { validateForm, buildPayload, initialForm, SOIL_TYPES as SOIL_IDS } from '../utils/cropValidation';
+import { validateForm, buildPayload, initialForm, SAMPLE_FARM, SOIL_TYPES as SOIL_IDS } from '../utils/cropValidation';
 import { getHealth, recommendCrops, saveRecommendation } from '../services/cropApi';
 import { getClimate, getForecast } from '../services/weatherApi';
 import CropInputForm from './crop/CropInputForm';
@@ -66,10 +66,12 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
   const [showHistory, setShowHistory] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceMsg, setVoiceMsg] = useState('');
+  const [isSample, setIsSample] = useState(false);
   const resultsRef = useRef(null);
   const formRef = useRef(null);
 
-  const setField = useCallback((k, v) => setForm((f) => ({ ...f, [k]: v })), []);
+  // Any edit by the farmer means the inputs are no longer the labelled sample.
+  const setField = useCallback((k, v) => { setIsSample(false); setForm((f) => ({ ...f, [k]: v })); }, []);
 
   // Keep in step with the shared farm profile bar (soil, area, season).
   useEffect(() => {
@@ -88,6 +90,7 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
     // NPK scales differ between modes (dataset scale vs kg/ha): never carry them over.
     setForm((f) => ({ ...f, nitrogen: '', phosphorus: '', potassium: '', soilCardConfirmed: false }));
     setErrors({});
+    setIsSample(false);
     setModeState(m);
   };
 
@@ -108,8 +111,8 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
     return () => clearTimeout(t);
   }, [loadClimate]);
 
-  const submit = async () => {
-    const errs = validateForm(form, mode);
+  const runRecommendation = async (f, m) => {
+    const errs = validateForm(f, m);
     setErrors(errs);
     if (Object.keys(errs).length) {
       setApiError({ message: ct.err.fixErrors });
@@ -118,7 +121,7 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
     }
     setLoading(true); setApiError(null); setSaveState({ status: 'idle', error: '' }); setSelectedCrop(null); setCompareIds([]);
     try {
-      const r = await recommendCrops(buildPayload(form, mode));
+      const r = await recommendCrops(buildPayload(f, m));
       setResult(r);
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     } catch (e) {
@@ -126,6 +129,17 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const submit = () => runRecommendation(form, mode);
+
+  // Fills one labelled example farm and runs the real model + rules on it.
+  const trySample = () => {
+    const f = { ...form, ...SAMPLE_FARM.fields };
+    setModeState(SAMPLE_FARM.mode);
+    setForm(f);
+    setIsSample(true);
+    runRecommendation(f, SAMPLE_FARM.mode);
   };
 
   const listen = () => {
@@ -183,10 +197,16 @@ export default function CropRecommendation({ farmProfile, currentLang }) {
           <h2 className="crop-title"><Compass size={24} style={{ color: 'var(--emerald-500)' }} /> {ct.title}</h2>
           <p className="crop-sub">{ct.subtitle}</p>
         </div>
-        <button type="button" className="btn btn-outline crop-touch" onClick={askByVoice}><Mic size={18} /> {ct.actions.ask}</button>
+        <div className="crop-banner-actions">
+          <button type="button" className="btn btn-secondary crop-touch" onClick={trySample} disabled={loading || backendDown}>
+            <FlaskConical size={18} /> {ct.actions.sample}
+          </button>
+          <button type="button" className="btn btn-outline crop-touch" onClick={askByVoice}><Mic size={18} /> {ct.actions.ask}</button>
+        </div>
       </div>
       {backendDown && <p className="crop-error crop-banner-msg" role="alert"><AlertTriangle size={16} /> {ct.backendDown}</p>}
       {health?.model_loaded === false && <p className="crop-warn crop-banner-msg" role="status"><AlertTriangle size={16} /> {ct.backendModelDown}</p>}
+      {isSample && <p className="crop-warn crop-banner-msg" role="status" data-testid="sample-note"><FlaskConical size={16} /> {ct.sampleNote}</p>}
       {voiceMsg && <p className="crop-hint crop-banner-msg" role="status">{voiceMsg}</p>}
 
       <div className="crop-layout">

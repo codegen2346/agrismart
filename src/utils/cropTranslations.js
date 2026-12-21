@@ -6,6 +6,7 @@
 const en = {
   title: 'AI Crop Recommendation',
   subtitle: 'Machine-learning prediction checked against agricultural rules and your farm’s water, season and climate.',
+  sampleNote: 'Sample farm: Srikakulam, Andhra Pradesh · Kharif · clay loam · example soil values (N 90, P 42, K 43, pH 6.5). These are example inputs, not your farm — change any value to get advice for your own farm.',
   backendDown: 'Recommendation server is not reachable. Start the backend or check your connection.',
   backendModelDown: 'AI model not loaded on the server — results will use agricultural rules only.',
   sections: { profile: 'Farm profile', mode: 'Input mode', farm: 'Farm information', soil: 'Soil test values', env: 'Climate & weather', results: 'Recommended crops' },
@@ -55,7 +56,7 @@ const en = {
     find: 'Find Suitable Crops', finding: 'Analysing your farm…', retry: 'Retry', details: 'View details', hide: 'Hide details',
     compare: 'Compare', comparing: 'Selected', save: 'Save recommendation', saved: 'Saved', history: 'History',
     listen: 'Listen', stop: 'Stop', download: 'Download summary', edit: 'Edit inputs', recalc: 'Recalculate',
-    ask: 'Ask by voice', listening: 'Listening…', select: 'I chose this crop', calc: 'Calculate', close: 'Close', delete: 'Delete',
+    sample: 'Try a sample farm', ask: 'Ask by voice', listening: 'Listening…', select: 'I chose this crop', calc: 'Calculate', close: 'Close', delete: 'Delete',
   },
   r: {
     rank: 'Rank', score: 'Suitability score', scoreNote: 'Compatibility rating on a 0–100 scale — not a probability or guarantee.',
@@ -108,6 +109,7 @@ const en = {
 const te = {
   title: 'AI పంట సిఫార్సు',
   subtitle: 'యంత్ర అభ్యాస అంచనాను వ్యవసాయ నియమాలు, మీ పొలంలోని నీరు, కాలం, వాతావరణంతో సరిచూస్తాము.',
+  sampleNote: 'నమూనా పొలం: శ్రీకాకుళం, ఆంధ్రప్రదేశ్ · ఖరీఫ్ · బంకమట్టి గరప నేల · ఉదాహరణ నేల విలువలు (N 90, P 42, K 43, pH 6.5). ఇవి ఉదాహరణ వివరాలు, మీ పొలం కాదు — మీ పొలానికి సలహా కోసం ఏదైనా విలువ మార్చండి.',
   backendDown: 'సిఫార్సు సర్వర్ అందుబాటులో లేదు. బ్యాకెండ్ ప్రారంభించండి లేదా ఇంటర్నెట్ చూడండి.',
   backendModelDown: 'సర్వర్‌లో AI మోడల్ లోడ్ కాలేదు — ఫలితాలు వ్యవసాయ నియమాలపై మాత్రమే ఆధారపడతాయి.',
   sections: { profile: 'పొలం వివరాలు', mode: 'సమాచార విధానం', farm: 'పొలం సమాచారం', soil: 'నేల పరీక్ష విలువలు', env: 'వాతావరణం', results: 'సిఫార్సు చేసిన పంటలు' },
@@ -157,7 +159,7 @@ const te = {
     find: 'అనుకూల పంటలు కనుగొనండి', finding: 'మీ పొలాన్ని విశ్లేషిస్తున్నాము…', retry: 'మళ్ళీ ప్రయత్నించండి', details: 'వివరాలు చూడండి', hide: 'వివరాలు దాచండి',
     compare: 'పోల్చండి', comparing: 'ఎంచుకున్నారు', save: 'సిఫార్సు భద్రపరచండి', saved: 'భద్రపరిచాము', history: 'చరిత్ర',
     listen: 'వినండి', stop: 'ఆపండి', download: 'సారాంశం డౌన్‌లోడ్', edit: 'వివరాలు మార్చండి', recalc: 'మళ్ళీ లెక్కించండి',
-    ask: 'మాటతో అడగండి', listening: 'వింటున్నాము…', select: 'నేను ఈ పంట ఎంచుకున్నాను', calc: 'లెక్కించండి', close: 'మూసివేయండి', delete: 'తొలగించండి',
+    sample: 'నమూనా పొలం ప్రయత్నించండి', ask: 'మాటతో అడగండి', listening: 'వింటున్నాము…', select: 'నేను ఈ పంట ఎంచుకున్నాను', calc: 'లెక్కించండి', close: 'మూసివేయండి', delete: 'తొలగించండి',
   },
   r: {
     rank: 'ర్యాంక్', score: 'అనుకూలత స్కోరు', scoreNote: '0–100 స్కేల్‌పై అనుకూలత రేటింగ్ — ఇది సంభావ్యత లేదా హామీ కాదు.',

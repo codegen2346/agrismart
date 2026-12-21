@@ -124,3 +124,4 @@
   .crop-toolbar .btn { flex: 1 1 45%; }
 }
 .crop-block.crop-details { padding: 6px 16px; }
+.crop-banner-actions { display: flex; flex-wrap: wrap; gap: 10px; }
