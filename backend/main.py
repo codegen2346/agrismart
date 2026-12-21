@@ -1,9 +1,10 @@
-"""AgriSmart crop recommendation API.
+"""AgriSmart API: crop recommendation, weather, history and officer broadcast alerts.
 
     uvicorn backend.main:app --reload --port 8000
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections import defaultdict, deque
@@ -14,6 +15,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .broadcast import service as alert_service
+from .broadcast.db import Database
+from .broadcast.events import AlertHub
+from .broadcast.routes import auth_router, farmer_router, files_router, officer_router
 from .config import Settings, get_settings
 from .routes import crop, history, weather
 from .services.crop_rules import RuleEngine
@@ -23,7 +28,29 @@ from .services.ranking import Ranker
 from .services.recommender import Recommender
 from .services.weather import WeatherService
 
-RATE_LIMITED_PREFIXES = ("/api/crop/", "/api/economics/", "/api/weather/", "/api/recommendations/")
+RATE_LIMITED_PREFIXES = ("/api/crop/", "/api/economics/", "/api/weather/", "/api/recommendations/",
+                         "/api/officer/", "/api/farmer/", "/api/auth/", "/api/alerts/")
+LOGIN_PATHS = ("/api/auth/login", "/api/auth/register", "/api/auth/demo-login")
+log = logging.getLogger("agrismart")
+
+
+async def alert_scheduler(app: FastAPI) -> None:
+    """Publish due scheduled alerts and expire ended ones. State lives in the DB, so this survives restarts."""
+    interval = app.state.settings.scheduler_interval_s
+
+    def run_once():
+        with app.state.db.session() as db:
+            return alert_service.tick(db)
+    while True:
+        try:
+            res = await asyncio.to_thread(run_once)
+            for ids, ev in res["notify"]:
+                app.state.hub.notify(ids, ev)
+            if res["published"] or res["expired"]:
+                log.info("alert scheduler: published=%s expired=%s", res["published"], res["expired"])
+        except Exception:  # keep the loop alive; the next tick retries
+            log.exception("alert scheduler tick failed")
+        await asyncio.sleep(interval)
 
 
 def create_app(settings: Settings | None = None, weather_service: WeatherService | None = None) -> FastAPI:
@@ -41,25 +68,46 @@ def create_app(settings: Settings | None = None, weather_service: WeatherService
         app.state.model, app.state.rules, app.state.weather = model, rules, wx
         app.state.recommender = Recommender(model, rules, ranker, wx)
         app.state.history = HistoryStore(settings.database_url)
+        app.state.db = Database(settings.database_url, auto_migrate=settings.auto_migrate)
+        app.state.hub = AlertHub()
+        app.state.hub.bind(asyncio.get_running_loop())
+        if settings.demo_seed_on_startup and not settings.is_production:
+            from .broadcast.manage import seed_demo
+            with app.state.db.session() as db:
+                seed_demo(db, password=None, quiet=True)
+        task = asyncio.create_task(alert_scheduler(app)) if settings.scheduler_interval_s > 0 else None
         yield
+        if task:
+            task.cancel()
 
-    app = FastAPI(title="AgriSmart Crop Recommendation API", version="1.0.0", lifespan=lifespan)
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
-                       allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type", "X-Owner-Token"])
+    app = FastAPI(title="AgriSmart API", version="1.1.0", lifespan=lifespan)
+    # Credentials are allowed only for the explicit origin allow-list (never "*").
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
+                       allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+                       allow_headers=["Content-Type", "X-Owner-Token", "X-AgriSmart-Client", "Authorization"])
 
     hits: dict[str, deque] = defaultdict(deque)
+    login_hits: dict[str, deque] = defaultdict(deque)
+
+    def _limited(store, key, limit) -> bool:
+        now, q = time.monotonic(), store[key]
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= limit:
+            return True
+        q.append(now)
+        return False
 
     @app.middleware("http")
     async def rate_limit(request: Request, call_next):
-        if request.url.path.startswith(RATE_LIMITED_PREFIXES) and request.method != "OPTIONS":
+        path = request.url.path
+        if path.startswith(RATE_LIMITED_PREFIXES) and request.method != "OPTIONS":
             key = request.client.host if request.client else "unknown"
-            now, q = time.monotonic(), hits[key]
-            while q and now - q[0] > 60:
-                q.popleft()
-            if len(q) >= settings.rate_limit_per_minute:
+            too_many = (path in LOGIN_PATHS and _limited(login_hits, key, settings.login_rate_limit_per_minute)) \
+                or _limited(hits, key, settings.rate_limit_per_minute)
+            if too_many:
                 return JSONResponse(status_code=429, content={"error": {
                     "code": "RATE_LIMITED", "message": "Too many requests; please wait a minute and retry."}})
-            q.append(now)
         return await call_next(request)
 
     @app.exception_handler(RequestValidationError)
@@ -88,6 +136,10 @@ def create_app(settings: Settings | None = None, weather_service: WeatherService
     app.include_router(crop.router)
     app.include_router(weather.router)
     app.include_router(history.router)
+    app.include_router(auth_router)
+    app.include_router(officer_router)
+    app.include_router(farmer_router)
+    app.include_router(files_router)
     return app
 
 
