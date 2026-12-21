@@ -1378,6 +1378,12 @@ svg.pulse-dot { width: auto; height: auto; background: none; border-radius: 0; a
 /* Auth: development test-account list */
 .auth-demo-list { margin-top: 14px; font-size: 0.82rem; color: var(--muted); }
 .auth-demo-list summary { cursor: pointer; font-weight: 600; }
+.auth-demo-list .btn { white-space: normal; height: auto; min-height: 40px; line-height: 1.35; padding-top: 8px; padding-bottom: 8px; max-width: 100%; overflow-wrap: anywhere; }
 
 /* Notification bell (officer alerts) sits in the top bar like the other icon buttons */
 .topbar .al-bell { width: 40px; height: 40px; padding: 0; border-radius: 10px; justify-content: center; }
+
+/* Card headers with action buttons must wrap on phones instead of widening the page. */
+@media (max-width: 720px) {
+  .card-head { flex-wrap: wrap; }
+}

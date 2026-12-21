@@ -84,7 +84,7 @@ export default function FarmProfileBar({ farmProfile, setFarmProfile, currentLan
           <h3><MapPin size={18} /> Farm details</h3>
           <div className="sub" style={{ marginTop: 2, maxWidth: 340 }}>Every recommendation in AgriSmart is tailored to these values.</div>
         </div>
-        <div className="row wrap" style={{ flexShrink: 0, justifyContent: 'flex-end' }}>
+        <div className="row wrap" style={{ justifyContent: 'flex-end', minWidth: 0 }}>
           <button
             className="btn btn-secondary btn-sm"
             onClick={handleDetectGPS}

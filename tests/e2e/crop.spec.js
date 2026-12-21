@@ -81,7 +81,15 @@ test('client-side validation blocks invalid pH and negative nutrients', async ({
 
 test('language switching to Telugu translates the module and results', async ({ page }) => {
   await login(page);
-  await page.locator('header select').first().selectOption('te');
+  // Desktop: language select in the header. Mobile: the redesign moved it to Settings.
+  const headerLang = page.locator('header select').first();
+  if (await headerLang.isVisible()) {
+    await headerLang.selectOption('te');
+  } else {
+    await openTab(page, 'Settings');
+    await page.getByRole('button', { name: /తెలుగు/ }).click();
+    await page.locator('.bottom-nav button').filter({ hasText: 'Crops' }).click();
+  }
   await expect(page.getByRole('heading', { name: /AI పంట సిఫార్సు/ })).toBeVisible();
   await fillManualFarm(page);
   await page.getByRole('button', { name: /అనుకూల పంటలు కనుగొనండి/ }).click();
