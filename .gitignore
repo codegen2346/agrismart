@@ -48,3 +48,8 @@ backend/data/uploads/
 *.backup
 *.gps-backup
 *.before-sync
+
+# Local backup files
+*.backup
+*.gps-backup
+*.before-sync
