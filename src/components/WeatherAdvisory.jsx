@@ -29,13 +29,17 @@ export default function WeatherAdvisory({
   currentLang
 }) {
   const id = farmProfile?.regionId;
-  if (!Array.isArray(towns[id])) {
+  const gps = farmProfile?.weatherGPS;
+  const town = gps
+    ? ['Device location', gps.join(', '), ...gps]
+    : towns[id];
+  if (!Array.isArray(town)) {
     return <p>Select a supported farm region.</p>;
   }
   return (
     <RegionalWeather
-      key={id}
-      town={towns[id]}
+      key={gps ? 'gps'+gps.join(',') : id}
+      town={town}
       currentLang={currentLang}
     />
   );
@@ -144,9 +148,9 @@ function RegionalWeather({ town, currentLang }) {
       <div className="glass-panel" style={{padding:20}}>
         <h2><CloudSun size={24}/> Agricultural Weather</h2>
         <p>
-    Forecast for a reference town in the selected
-    farm region. Change Farm Location above to
-    switch regions.
+    {town[0] === 'Device location'
+      ? 'GPS active. Forecast for your last detected position. Select Use region to switch back.'
+      : 'Regional forecast. Select GPS at your farm for local weather.'}
   </p>
   {loading && <p role="status">Loading weather...</p>}
         {error && <p role="alert" style={{color:"#dc2626"}}>

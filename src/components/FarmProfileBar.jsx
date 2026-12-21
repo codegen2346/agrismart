@@ -2,18 +2,26 @@ import React, { useState } from 'react';
 import { MapPin, Layers, Maximize2, Calendar, Navigation, Printer } from 'lucide-react';
 import { REGIONS, SOIL_TYPES } from '../data/agriData';
 import { TRANSLATIONS } from '../utils/translations';
-import { speakText } from '../utils/speech';
+
 
 export default function FarmProfileBar({ farmProfile, setFarmProfile, currentLang, onOpenSoilCard }) {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
   const [gpsLoading, setGpsLoading] = useState(false);
 
+  const request = React.useRef(0);
+  const [notice,setNotice] = useState('');
+  React.useEffect(() => () => {
+    request.current++;
+  }, []);
   const handleRegionChange = (regionId) => {
+    request.current++;
+    setGpsLoading(false);
+    setNotice('');
     const regionObj = REGIONS.find(r => r.id === regionId);
     if (regionObj) {
       setFarmProfile(prev => ({
         ...prev,
-        regionId: regionObj.id,
+        weatherGPS: null, regionId: regionObj.id,
         locationName: regionObj.name,
         soilType: SOIL_TYPES.find(s => s.name.toLowerCase().includes(regionObj.soil.split(' ')[0].toLowerCase()))?.id || prev.soilType,
         npk: regionObj.npkDefault
@@ -22,19 +30,50 @@ export default function FarmProfileBar({ farmProfile, setFarmProfile, currentLan
   };
 
   const handleDetectGPS = () => {
-    setGpsLoading(true);
-    setTimeout(() => {
-      setGpsLoading(false);
-      const detectedRegion = REGIONS[0];
-      setFarmProfile(prev => ({
-        ...prev,
-        regionId: detectedRegion.id,
-        locationName: 'Ludhiana, Punjab (Auto-detected)',
-        soilType: 'alluvial',
-        npk: detectedRegion.npkDefault
+    const token = ++request.current;
+    setNotice('');
+    if (farmProfile.weatherGPS) {
+      setFarmProfile(p => ({
+        ...p,
+        weatherGPS: null
       }));
-      speakText('Location auto detected as Ludhiana, Punjab. Soil set to Alluvial Loam.', currentLang);
-    }, 1000);
+      return;
+    }
+    if (!navigator.geolocation || !window.isSecureContext) {
+      setNotice(
+        'GPS needs HTTPS or localhost. Regional weather remains active.'
+      );
+      return;
+    }
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      ({coords}) => {
+        if (token !== request.current) return;
+        setGpsLoading(false);
+        const point = [
+          Number(coords.latitude.toFixed(3)),
+          Number(coords.longitude.toFixed(3))
+        ];
+        setFarmProfile(p => ({
+          ...p,
+          weatherGPS: point
+        }));
+      },
+      err => {
+        if (token !== request.current) return;
+        setGpsLoading(false);
+        setNotice(
+          err.code === 1
+            ? 'Location permission denied. Using regional weather.'
+            : 'Location unavailable. Using regional weather.'
+        );
+      },
+      {
+        timeout: 12000,
+        maximumAge: 0,
+        enableHighAccuracy: true
+      }
+    );
   };
 
   return (
@@ -57,6 +96,22 @@ export default function FarmProfileBar({ farmProfile, setFarmProfile, currentLan
               <option key={r.id} value={r.id}>{r.name}</option>
             ))}
           </select>
+          <small
+            role="status"
+            style={{
+              display:"block",
+              marginTop:"6px",
+              fontSize:"0.75rem"
+            }}
+          >
+            {notice || (
+              gpsLoading
+                ? 'Detecting location...'
+                : farmProfile.weatherGPS
+                ? 'Weather uses your device location.'
+                : 'GPS shares approximate coordinates with Open-Meteo for weather.'
+            )}
+          </small>
         </div>
 
         {/* Soil Type */}
@@ -132,9 +187,14 @@ export default function FarmProfileBar({ farmProfile, setFarmProfile, currentLan
             onClick={handleDetectGPS}
             disabled={gpsLoading}
             style={{ padding: '10px', fontSize: '0.85rem' }}
-            title="Auto-detect Location"
+            title="Switch weather location"
           >
-            <Navigation size={16} className={gpsLoading ? 'pulse-dot' : ''} />
+            <Navigation size={16}/>
+            {gpsLoading
+              ? 'Detecting...'
+              : farmProfile.weatherGPS
+              ? 'Use region'
+              : 'GPS'}
           </button>
         </div>
 
