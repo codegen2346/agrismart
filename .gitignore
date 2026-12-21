@@ -38,3 +38,18 @@ backend/data/*.db
 test-results/
 playwright-report/
 backend/.cache/
+
+# broadcast alerts: SQLite WAL files and uploaded attachments
+backend/data/*.db-wal
+backend/data/*.db-shm
+backend/data/uploads/
+
+# Local backup files
+*.backup
+*.gps-backup
+*.before-sync
+
+# Local backup files
+*.backup
+*.gps-backup
+*.before-sync

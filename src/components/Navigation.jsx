@@ -13,7 +13,8 @@ import {
   Layers,
   Cpu,
   LayoutGrid,
-  Phone
+  Phone,
+  Bell
 } from 'lucide-react';
 import { TRANSLATIONS } from '../utils/translations';
 
@@ -39,13 +40,14 @@ export function getNavItems(currentLang) {
       { id: 'ndvi', label: 'Satellite NDVI', short: 'NDVI', icon: Layers },
       { id: 'iot', label: tr('iot', 'IoT Sensors'), short: 'Sensors', icon: Cpu, tag: 'Live' }
     ],
+    alerts: { id: 'alerts', label: 'Officer Alerts', short: 'Alerts', icon: Bell },
     settings: { id: 'settings', label: 'Settings', short: 'Settings', icon: Settings }
   };
 }
 
 export function findNavItem(id, currentLang) {
-  const { primary, tools, settings } = getNavItems(currentLang);
-  return [...primary, ...tools, settings].find((i) => i.id === id);
+  const { primary, tools, alerts, settings } = getNavItems(currentLang);
+  return [...primary, ...tools, alerts, settings].find((i) => i.id === id);
 }
 
 function NavButton({ item, active, onSelect }) {
@@ -66,7 +68,7 @@ function NavButton({ item, active, onSelect }) {
 /** Desktop sidebar */
 export default function Navigation({ activeTab, setActiveTab, currentLang }) {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-  const { primary, tools, settings } = getNavItems(currentLang);
+  const { primary, tools, alerts, settings } = getNavItems(currentLang);
 
   return (
     <aside className="sidebar" aria-label="Primary">
@@ -96,6 +98,7 @@ export default function Navigation({ activeTab, setActiveTab, currentLang }) {
 
       <nav className="nav-group">
         <div className="nav-label">Account</div>
+        <NavButton item={alerts} active={activeTab === alerts.id} onSelect={setActiveTab} />
         <NavButton item={settings} active={activeTab === settings.id} onSelect={setActiveTab} />
       </nav>
 
@@ -115,11 +118,11 @@ export default function Navigation({ activeTab, setActiveTab, currentLang }) {
 /** Mobile bottom bar + "More" sheet */
 export function MobileNav({ activeTab, setActiveTab, currentLang }) {
   const [sheetOpen, setSheetOpen] = useState(false);
-  const { primary, tools, settings } = getNavItems(currentLang);
+  const { primary, tools, alerts, settings } = getNavItems(currentLang);
 
   const pinnedIds = ['dashboard', 'cropRec', 'disease', 'market'];
   const pinned = pinnedIds.map((id) => primary.find((p) => p.id === id));
-  const all = [...primary, ...tools, settings];
+  const all = [...primary, ...tools, alerts, settings];
   const moreActive = !pinnedIds.includes(activeTab);
 
   const go = (id) => {

@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
-import { Users, AlertTriangle, TrendingUp, Cpu, Plus, CheckCircle, MapPin, FilePlus, Send } from 'lucide-react';
+import { Users, AlertTriangle, TrendingUp, Cpu, Plus, MapPin, FilePlus, Send, Megaphone, LayoutDashboard } from 'lucide-react';
 import { speakText } from '../utils/speech';
+import BroadcastCenter from './broadcast/BroadcastCenter';
+
+// Map surveillance crop labels to crop-catalogue ids used for alert targeting.
+const CROP_IDS = { Paddy: 'rice', 'Bt Cotton': 'cotton', Wheat: null };
 
 export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLang }) {
   // Demo Outbreak Alerts
@@ -24,8 +28,9 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
   const [newState, setNewState] = useState('Punjab');
   const [newModalPrice, setNewModalPrice] = useState(2350);
 
-  // Alert Broadcast State
-  const [broadcastSent, setBroadcastSent] = useState(false);
+  // Portal section: existing regional overview, or the persistent Broadcast Alerts system.
+  const [section, setSection] = useState('overview');
+  const [broadcastPrefill, setBroadcastPrefill] = useState(null);
 
   const handleAddMandiPrice = (e) => {
     e.preventDefault();
@@ -48,10 +53,21 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
     setNewMandi('');
   };
 
-  const handleBroadcastAlert = (disease, region) => {
-    setBroadcastSent(true);
-    speakText(`Emergency Advisory Broadcasted to all farmers in ${region}: High threat of ${disease}. Apply recommended bio-fungicide spray immediately.`, currentLang);
-    setTimeout(() => setBroadcastSent(false), 4000);
+  // Opens a real alert draft form prefilled from the row. Nothing is sent until the officer reviews and confirms.
+  const handleBroadcastAlert = (ob) => {
+    setBroadcastPrefill({
+      title: `${ob.disease} risk in ${ob.crop}`,
+      category: 'crop_disease',
+      description: '',
+      crops: CROP_IDS[ob.crop] ? [CROP_IDS[ob.crop]] : [],
+      nonce: Date.now(),
+    });
+    setSection('broadcast');
+  };
+
+  const openWeatherAdvisory = () => {
+    setBroadcastPrefill({ title: '', category: 'weather', description: '', crops: [], nonce: Date.now() });
+    setSection('broadcast');
   };
 
   const kpis = [
@@ -76,6 +92,17 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
         </div>
       </header>
 
+      <div className="seg" role="tablist" aria-label="Officer portal sections" style={{ alignSelf: 'flex-start' }}>
+        <button type="button" role="tab" aria-selected={section === 'overview'} className={section === 'overview' ? 'active' : ''} onClick={() => setSection('overview')}>
+          <LayoutDashboard size={15} style={{ verticalAlign: '-3px', marginRight: 6 }} />Regional Overview
+        </button>
+        <button type="button" role="tab" aria-selected={section === 'broadcast'} className={section === 'broadcast' ? 'active' : ''} onClick={() => setSection('broadcast')}>
+          <Megaphone size={15} style={{ verticalAlign: '-3px', marginRight: 6 }} />Broadcast Alerts
+        </button>
+      </div>
+
+      {section === 'broadcast' ? <BroadcastCenter prefill={broadcastPrefill} /> : (
+      <>
       {/* KPI row */}
       <div className="grid-4 keep-2">
         {kpis.map((k) => {
@@ -99,11 +126,7 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
           <section className="card">
             <div className="card-head" style={{ flexWrap: 'wrap' }}>
               <h3><AlertTriangle size={18} style={{ color: 'var(--danger)' }} /> Disease outbreak surveillance</h3>
-              {broadcastSent && (
-                <span className="badge badge-success">
-                  <CheckCircle size={13} /> SMS & voice advisory broadcast sent
-                </span>
-              )}
+              <span className="badge badge-warning">Sample surveillance data</span>
             </div>
             <div className="table-wrap">
               <table className="table">
@@ -137,9 +160,9 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
                       <td className="num">
                         <button
                           className="btn btn-secondary btn-sm"
-                          onClick={() => handleBroadcastAlert(ob.disease, ob.region)}
+                          onClick={() => handleBroadcastAlert(ob)}
                         >
-                          <Send size={13} /> Broadcast
+                          <Send size={13} /> Create alert
                         </button>
                       </td>
                     </tr>
@@ -273,20 +296,16 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
               <h3 style={{ fontSize: '0.98rem' }}>Publish advisory</h3>
             </div>
             <p className="muted" style={{ fontSize: '0.84rem', margin: '10px 0 14px' }}>
-              Send weather warnings or scheme notices straight to every farmer’s app.
+              Opens the Broadcast Alerts form. Alerts reach farmers’ AgriSmart inboxes in your jurisdiction after you review and confirm.
             </p>
-            <button
-              className="btn btn-secondary btn-block"
-              onClick={() => {
-                speakText('Emergency Advisory published: Frost warning issued for Rabi crops in Northern Plains.', currentLang);
-                alert('Advisory published to farmer app live feed!');
-              }}
-            >
-              Broadcast cold wave advisory
+            <button className="btn btn-secondary btn-block" onClick={openWeatherAdvisory}>
+              <Megaphone size={15} /> Create weather advisory
             </button>
           </section>
         </aside>
       </div>
+      </>
+      )}
     </div>
   );
 }

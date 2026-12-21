@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Sprout,
   ShieldCheck,
@@ -11,38 +11,61 @@ import {
   TrendingUp,
   Globe,
   Landmark,
-  Tractor
+  Tractor,
+  AlertTriangle,
+  Loader2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { demoAccounts } from '../services/alertsApi';
 import { LANGUAGES } from '../utils/translations';
 import fieldPhoto from '../assets/photos/paddy-field-india.jpg';
 
 export default function AuthPage({ currentLang, setLang }) {
-  const { login, signup } = useAuth();
+  const { login, signup, demoLogin, enterOffline } = useAuth();
   const [activeTab, setActiveTab] = useState('farmer'); // 'farmer', 'admin', 'register'
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [location, setLocation] = useState('Ludhiana, Punjab');
+  const [busy, setBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [backendDown, setBackendDown] = useState(false);
+  const [demo, setDemo] = useState({ enabled: false, accounts: [] });
+
+  // Test accounts are listed only when the server runs in development mode.
+  useEffect(() => {
+    demoAccounts().then(setDemo).catch(() => setBackendDown(true));
+  }, []);
+
+  const run = async (fn) => {
+    setBusy(true); setAuthError('');
+    try { await fn(); }
+    catch (err) {
+      if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') setBackendDown(true);
+      setAuthError(err.message);
+    } finally { setBusy(false); }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (activeTab === 'register') {
-      signup({ name, email, role: 'farmer', location });
-    } else if (activeTab === 'admin') {
-      login(email, password, 'admin');
-    } else {
-      login(email, password, 'farmer');
-    }
+    if (activeTab === 'register') run(() => signup({ name, email, password, preferredLanguage: currentLang === 'te' ? 'te' : 'en' }));
+    else run(() => login(email, password, activeTab === 'admin' ? 'admin' : 'farmer'));
   };
 
+  const firstDemo = (role) => demo.accounts.find((a) => a.role === role);
+
   const handleDemoFarmer = () => {
-    login('farmer@agrismart.in', 'demo123', 'farmer');
+    const acc = firstDemo('farmer');
+    if (acc) run(() => demoLogin(acc.email));
+    else if (backendDown) enterOffline();   // earlier frontend-only mode; no alerts, no officer access
+    else setAuthError('No test farmer account is available on this server.');
   };
 
   const handleDemoAdmin = () => {
-    login('admin@agrismart.in', 'admin123', 'admin');
+    const acc = firstDemo('officer');
+    if (acc) run(() => demoLogin(acc.email));
+    else setAuthError(backendDown ? 'The officer portal needs the AgriSmart server. Start the backend and try again.'
+      : 'No test officer account is available on this server.');
   };
 
   const heading = activeTab === 'admin' ? 'Officer sign in' : activeTab === 'register' ? 'Create your account' : 'Welcome back';
@@ -165,6 +188,8 @@ export default function AuthPage({ currentLang, setLang }) {
                   id="auth-password"
                   type="password"
                   required
+                  minLength={activeTab === 'register' ? 8 : 1}
+                  autoComplete={activeTab === 'register' ? 'new-password' : 'current-password'}
                   placeholder="••••••••"
                   className="form-control"
                   value={password}
@@ -173,7 +198,8 @@ export default function AuthPage({ currentLang, setLang }) {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ marginTop: 6 }}>
+            <button type="submit" disabled={busy} className="btn btn-primary btn-lg btn-block" style={{ marginTop: 6 }}>
+              {busy && <Loader2 size={17} className="spin" />}
               {activeTab === 'register' ? 'Create account' : activeTab === 'admin' ? 'Enter officer dashboard' : 'Sign in'}
               <ArrowRight size={17} />
             </button>
@@ -183,13 +209,40 @@ export default function AuthPage({ currentLang, setLang }) {
 
           {/* Quick 1-Click Demo Buttons */}
           <div className="grid-2" style={{ gap: 10 }}>
-            <button className="btn btn-secondary" onClick={handleDemoFarmer} style={{ height: 46 }}>
+            <button className="btn btn-secondary" onClick={handleDemoFarmer} disabled={busy} style={{ height: 46 }}>
               <Tractor size={16} /> Enter as Farmer
             </button>
-            <button className="btn btn-secondary" onClick={handleDemoAdmin} style={{ height: 46 }}>
+            <button className="btn btn-secondary" onClick={handleDemoAdmin} disabled={busy} style={{ height: 46 }}>
               <ShieldCheck size={16} /> Enter as Officer
             </button>
           </div>
+
+          {demo.enabled && demo.accounts.length > 0 && (
+            <details className="auth-demo-list">
+              <summary>Local test accounts (development only)</summary>
+              <div className="stack" style={{ gap: 6, marginTop: 10 }}>
+                {demo.accounts.map((a) => (
+                  <button key={a.email} type="button" className="btn btn-ghost btn-sm" disabled={busy}
+                          onClick={() => run(() => demoLogin(a.email))}
+                          style={{ justifyContent: 'flex-start', textAlign: 'left', border: '1px solid var(--line)', background: 'var(--surface)' }}>
+                    {a.role === 'officer' ? <ShieldCheck size={14} /> : <User size={14} />} {a.name} — {a.summary}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+          {backendDown && (
+            <div className="callout" role="status" style={{ marginTop: 14, fontSize: '0.82rem' }}>
+              <AlertTriangle size={16} style={{ color: 'var(--orange-700)' }} />
+              <div>AgriSmart server not reachable. "Enter as Farmer" opens offline mode (no officer alerts); sign-in and the officer portal need the server.</div>
+            </div>
+          )}
+          {authError && (
+            <div className="callout" role="alert" style={{ marginTop: 14, fontSize: '0.84rem', borderColor: 'var(--danger)', background: 'var(--danger-50)' }}>
+              <AlertTriangle size={16} style={{ color: 'var(--danger)' }} />
+              <div>{authError}</div>
+            </div>
+          )}
 
           <p className="muted" style={{ fontSize: '0.78rem', marginTop: 24, textAlign: 'center' }}>
             Kisan Call Centre <strong style={{ color: 'var(--ink-2)' }}>1800-180-1551</strong> · toll-free

@@ -4,6 +4,7 @@ import { LANGUAGES, TRANSLATIONS } from '../utils/translations';
 import { startListening, speakText } from '../utils/speech';
 import { useAuth } from '../context/AuthContext';
 import { findNavItem } from './Navigation';
+import NotificationBell from './alerts/NotificationBell';
 
 const initials = (name = '') =>
   name
@@ -22,7 +23,8 @@ export default function Header({
   farmProfile,
   onVoiceSearch,
   activeTab,
-  onOpenSettings
+  onOpenSettings,
+  onOpenAlerts
 }) {
   const { currentUser, logout } = useAuth();
   const [isListening, setIsListening] = useState(false);
@@ -91,6 +93,9 @@ export default function Header({
             </button>
           )}
 
+          {/* Officer alert notifications (farmers with a server session) */}
+          {currentUser?.role === 'farmer' && onOpenAlerts && <NotificationBell lang={currentLang} onOpenInbox={onOpenAlerts} />}
+
           {!isAdmin && (
             <button
               className={`icon-btn ${isListening ? 'is-live' : ''}`}
@@ -140,14 +145,14 @@ export default function Header({
                     <span>{currentUser.email}</span>
                   </div>
                   {!isAdmin && (
-                    <button className="menu-item" onClick={() => { setMenuOpen(false); onOpenSettings?.(); }}>
+                    <button role="menuitem" className="menu-item" onClick={() => { setMenuOpen(false); onOpenSettings?.(); }}>
                       <Settings size={16} /> Farm & app settings
                     </button>
                   )}
-                  <button className="menu-item" onClick={() => setDarkMode(!darkMode)}>
+                  <button role="menuitem" className="menu-item" onClick={() => setDarkMode(!darkMode)}>
                     {darkMode ? <Sun size={16} /> : <Moon size={16} />} {darkMode ? 'Light theme' : 'Dark theme'}
                   </button>
-                  <button className="menu-item" onClick={logout} title="Sign Out to Entry Page">
+                  <button role="menuitem" className="menu-item" onClick={logout} title="Sign Out to Entry Page">
                     <LogOut size={16} /> Sign out
                   </button>
                 </div>

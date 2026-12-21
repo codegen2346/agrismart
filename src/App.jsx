@@ -17,6 +17,9 @@ import NDVIMap from './components/NDVIMap';
 import AgriChatbot from './components/AgriChatbot';
 import SoilHealthCardModal from './components/SoilHealthCardModal';
 import AuthPage from './components/AuthPage';
+import AlertsInbox from './components/alerts/AlertsInbox';
+import CriticalAlertBanner from './components/alerts/CriticalAlertBanner';
+import { AlertsProvider } from './hooks/useFarmerAlerts';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { REGIONS, LIVE_MANDI_PRICES } from './data/agriData';
 
@@ -25,8 +28,9 @@ function AppContent() {
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isSoilCardOpen, setIsSoilCardOpen] = useState(false);
+  const [alertFocus, setAlertFocus] = useState(null);
 
-  const { currentUser } = useAuth();
+  const { currentUser, checking } = useAuth();
 
   // Dynamic Mandi Prices State managed at top level
   const [mandiPrices, setMandiPrices] = useState(LIVE_MANDI_PRICES);
@@ -57,12 +61,14 @@ function AppContent() {
   }, [darkMode]);
 
   // Start a fresh activity log for every sign-in; land on the dashboard
+  const userKey = currentUser ? `${currentUser.id ?? 'offline'}:${currentUser.email ?? ''}` : null;
+  const userName = currentUser?.name;
   useEffect(() => {
-    if (currentUser) {
-      setActivities([{ id: `signin-${Date.now()}`, text: `Signed in as ${currentUser.name}`, at: new Date() }]);
+    if (userKey) {
+      setActivities([{ id: `signin-${Date.now()}`, text: `Signed in as ${userName}`, at: new Date() }]);
       setActiveTab('dashboard');
     }
-  }, [currentUser]);
+  }, [userKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Record farm profile edits (debounced so typing doesn't flood the log)
   const lastProfile = useRef(farmProfile);
@@ -94,6 +100,7 @@ function AppContent() {
 
   // 1. ENTRY ROUTE CHECK: If user is not logged in, render the AuthPage directly!
   if (!currentUser) {
+    if (checking) return <div className="empty" style={{ minHeight: '100vh' }} role="status">Loading AgriSmart…</div>;
     return <AuthPage currentLang={currentLang} setLang={setLang} />;
   }
 
@@ -194,12 +201,18 @@ function AppContent() {
             onOpenSoilCard={openSoilCard}
           />
         );
+      case 'alerts':
+        return <AlertsInbox lang={currentLang} focusId={alertFocus} />;
       default:
         return <CropRecommendation farmProfile={farmProfile} currentLang={currentLang} />;
     }
   };
 
+  const openAlerts = (id) => { setAlertFocus(id || null); navigate('alerts'); };
+
   return (
+    // Keyed per user: logging out unmounts the provider, closing the alert stream and clearing that farmer's data.
+    <AlertsProvider key={currentUser.id ?? 'offline'} user={currentUser}>
     <div className="app-shell">
       {/* Desktop sidebar */}
       <Navigation activeTab={activeTab} setActiveTab={navigate} currentLang={currentLang} />
@@ -214,7 +227,11 @@ function AppContent() {
           onVoiceSearch={handleVoiceSearchRoute}
           activeTab={activeTab}
           onOpenSettings={() => navigate('settings')}
+          onOpenAlerts={openAlerts}
         />
+
+        {/* Critical officer alerts (non-modal) and new-alert notice */}
+        <CriticalAlertBanner lang={currentLang} onOpen={openAlerts} />
 
         <main className="content" key={activeTab}>
           {renderActiveTabModule()}
@@ -239,6 +256,7 @@ function AppContent() {
         farmProfile={farmProfile}
       />
     </div>
+    </AlertsProvider>
   );
 }
 

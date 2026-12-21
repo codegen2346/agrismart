@@ -1374,3 +1374,10 @@ svg.pulse-dot { width: auto; height: auto; background: none; border-radius: 0; a
   #printable-card { position: absolute; left: 0; top: 0; width: 100%; }
   .no-print { display: none !important; }
 }
+
+/* Auth: development test-account list */
+.auth-demo-list { margin-top: 14px; font-size: 0.82rem; color: var(--muted); }
+.auth-demo-list summary { cursor: pointer; font-weight: 600; }
+
+/* Notification bell (officer alerts) sits in the top bar like the other icon buttons */
+.topbar .al-bell { width: 40px; height: 40px; padding: 0; border-radius: 10px; justify-content: center; }

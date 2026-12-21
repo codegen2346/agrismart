@@ -1,0 +1,90 @@
+/* Officer Broadcast Alerts — reuses AgriSmart glass theme variables. */
+.bc-center { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bc-head { padding: 18px 22px; border-radius: 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center;
+  background: var(--surface); }
+.bc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.bc-stat-card { padding: 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px; align-items: start; border-top: 4px solid var(--emerald-500); }
+.bc-stat-card span { font-size: 0.76rem; color: var(--text-muted); }
+.bc-stat-card svg { color: var(--emerald-600); }
+.bc-stat-card strong { grid-column: 1 / -1; font-size: 1.6rem; font-weight: 900; color: var(--text-primary); }
+.bc-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.bc-tab { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; padding: 10px 14px; min-height: 44px; border-radius: 12px;
+  border: 1px solid var(--border-color); background: var(--bg-glass); color: var(--text-secondary); cursor: pointer; font: inherit; font-size: 0.88rem; font-weight: 600; }
+.bc-tab.on { background: var(--emerald-500); color: #fff; border-color: var(--emerald-500); }
+.bc-count { background: rgba(0, 0, 0, 0.15); border-radius: 999px; padding: 0 7px; font-size: 0.72rem; }
+
+.bc-form-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: start; }
+.bc-form { padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.bc-preview { position: sticky; top: 12px; display: grid; gap: 8px; min-width: 0; }
+.bc-h3 { margin: 0; font-size: 1.15rem; }
+.bc-h4 { margin: 0; font-size: 0.95rem; display: flex; gap: 6px; align-items: center; }
+.bc-fieldset { border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; display: grid; gap: 10px; margin: 0; min-width: 0; }
+.bc-fieldset legend { font-weight: 700; padding: 0 6px; font-size: 0.9rem; }
+.bc-fieldset[disabled] { opacity: 0.7; }
+.bc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.bc-field { display: grid; gap: 4px; min-width: 0; }
+.bc-label { font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; display: grid; gap: 4px; }
+.bc-err { color: var(--danger); font-size: 0.83rem; margin: 2px 0 0; }
+.bc-chips, .bc-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.bc-seg .al-chip input, .bc-seg input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bc-target { display: grid; gap: 10px; }
+.bc-lang { border-left: 3px solid var(--emerald-500); padding-left: 10px; display: grid; gap: 8px; }
+.bc-addlang { width: auto; max-width: 280px; }
+.bc-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bc-weather summary { cursor: pointer; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; min-height: 40px; }
+.bc-weather .bc-row { justify-content: flex-start; flex-wrap: nowrap; }
+.bc-places { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.bc-basis { background: var(--bg-tertiary); border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; min-width: 0; }
+.bc-basis ul { margin: 4px 0; padding-left: 18px; }
+.bc-table-wrap { overflow-x: auto; max-width: 100%; }
+.bc-table { border-collapse: collapse; font-size: 0.78rem; min-width: 480px; }
+.bc-table th, .bc-table td { padding: 4px 8px; border-bottom: 1px solid var(--border-color); text-align: left; }
+.bc-review { border: 2px solid var(--emerald-500); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--bg-glass); }
+.bc-review h4 { margin: 0; display: flex; gap: 6px; align-items: center; }
+.bc-review-text p { margin: 4px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.btn-danger { background: var(--danger); color: #fff; border: 1px solid var(--danger); }
+
+.bc-list { display: grid; gap: 10px; }
+.bc-item { padding: 14px; border-left: 5px solid var(--sky-500); min-width: 0; }
+.bc-item.sev-advisory { border-left-color: var(--emerald-500); }
+.bc-item.sev-warning { border-left-color: var(--orange); }
+.bc-item.sev-critical { border-left-color: var(--danger); }
+.bc-inline { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--bg-tertiary); display: grid; gap: 8px; }
+.bc-audit { margin: 10px 0 0; padding-left: 20px; font-size: 0.8rem; display: grid; gap: 4px; }
+
+.bc-analytics { display: grid; gap: 14px; }
+.bc-section { padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.bc-section h4 { margin: 0; }
+.bc-funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.bc-stat { background: var(--bg-tertiary); border-radius: 12px; padding: 10px; display: grid; gap: 2px; }
+.bc-stat span { font-size: 0.74rem; color: var(--text-muted); }
+.bc-stat strong { font-size: 1.3rem; }
+.bc-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.bc-chart { min-width: 0; }
+.bc-chart h5 { margin: 0 0 6px; font-size: 0.88rem; }
+.bc-chart-box { position: relative; height: 220px; }
+.bc-defs summary { cursor: pointer; font-size: 0.82rem; display: inline-flex; gap: 6px; align-items: center; }
+.bc-defs ul { font-size: 0.8rem; margin: 6px 0 0; padding-left: 18px; }
+.bc-feedback { padding: 16px; display: grid; gap: 10px; }
+.bc-feedback h4 { margin: 0; }
+.bc-small { width: auto; }
+.bc-fb-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.bc-fb-item { border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; }
+.bc-fb-item p { margin: 6px 0; overflow-wrap: anywhere; }
+.bc-quote { font-style: italic; }
+
+.adm-sections { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+@media (max-width: 960px) {
+  .bc-form-wrap { grid-template-columns: 1fr; }
+  .bc-preview { position: static; }
+}
+@media (max-width: 520px) {
+  .bc-form, .bc-section, .bc-feedback { padding: 12px; }
+  .bc-stat-card strong { font-size: 1.3rem; }
+  .bc-addlang { max-width: 100%; width: 100%; }
+}
+/* Native file/date inputs have a large intrinsic width; keep them inside narrow screens. */
+.bc-field > input, .bc-field > select, .bc-field > textarea, .bc-label > input { max-width: 100%; min-width: 0; width: 100%; box-sizing: border-box; }
+.bc-grid { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
