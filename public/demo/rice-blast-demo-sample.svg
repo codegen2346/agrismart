@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="t d">
+  <title id="t">Rice Blast — Demo Sample</title>
+  <desc id="d">Illustration of a paddy leaf with spindle-shaped grey lesions with brown borders. Demonstration sample only, not a photograph.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3e6"/><stop offset="1" stop-color="#dfe8d2"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5e9a3a"/><stop offset="0.5" stop-color="#77b04a"/><stop offset="1" stop-color="#5a9236"/>
+    </linearGradient>
+    <g id="lesion">
+      <ellipse rx="34" ry="9" fill="#8a5a2b"/>
+      <ellipse rx="27" ry="5.5" fill="#b9b2a4"/>
+      <ellipse rx="10" ry="2.2" fill="#d6d1c6"/>
+    </g>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <!-- paddy leaf blade -->
+  <path d="M20 250 C 180 170, 420 150, 625 120 C 430 175, 200 215, 20 262 Z" fill="url(#leaf)" stroke="#3f6e26" stroke-width="2"/>
+  <path d="M24 256 C 210 198, 420 160, 620 122" fill="none" stroke="#a9cf7f" stroke-width="2" opacity="0.8"/>
+  <path d="M60 247 C 220 200, 400 168, 580 136" fill="none" stroke="#4d8530" stroke-width="1" opacity="0.6"/>
+  <!-- blast lesions -->
+  <use href="#lesion" transform="translate(150 222) rotate(-15)"/>
+  <use href="#lesion" transform="translate(255 199) rotate(-13) scale(0.8)"/>
+  <use href="#lesion" transform="translate(345 184) rotate(-11)"/>
+  <use href="#lesion" transform="translate(445 165) rotate(-9) scale(0.7)"/>
+  <use href="#lesion" transform="translate(205 216) rotate(-14) scale(0.5)"/>
+  <!-- demo label -->
+  <rect x="16" y="16" width="250" height="36" rx="8" fill="#f2a33a"/>
+  <text x="30" y="40" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#2a1b05">DEMO SAMPLE · ILLUSTRATION</text>
+  <text x="20" y="378" font-family="system-ui, sans-serif" font-size="15" fill="#3d4a35">Rice Blast — Demo Sample (not a real photograph, not an AI diagnosis)</text>
+</svg>

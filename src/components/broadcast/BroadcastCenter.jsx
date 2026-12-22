@@ -65,7 +65,7 @@ export default function BroadcastCenter({ view, setView, prefill, onPrefillUsed 
     onPrefillUsed?.();
   }, [prefill, onPrefillUsed]);
 
-  // Development helper: a TEST alert that only Test Farmer A matches (Srikakulam + rice).
+  // Development helper: a TEST alert that only Test Farmer A matches (Srikakulam · Amadalavalasa · rice).
   // One tap creates it (as a draft) and opens the confirmation; the officer still confirms publishing.
   const canTargetFarmerA = Boolean(currentUser?.isDemo && meta && meta.jurisdiction.state === 'Andhra Pradesh'
     && (!meta.jurisdiction.districts || meta.jurisdiction.districts.includes('Srikakulam')));
@@ -75,7 +75,7 @@ export default function BroadcastCenter({ view, setView, prefill, onPrefillUsed 
       title: `TEST: Paddy pest watch (${stamp} IST)`, category: 'pest_warning', severity: 'warning',
       description: 'TEST MESSAGE — not a real advisory. Brown planthopper activity is being checked in paddy fields near Srikakulam.',
       recommended_action: 'No action needed — this is a test. In a real alert: inspect the base of rice plants and contact your Agricultural Extension Officer before spraying.',
-      audience: 'filtered', districts: ['Srikakulam'], crops: ['rice'], source_name: 'AgriSmart test message',
+      audience: 'filtered', districts: ['Srikakulam'], villagesText: 'Amadalavalasa', crops: ['rice'], source_name: 'AgriSmart test message',
       requires_acknowledgement: true, is_test: true, publishMode: 'now',
     } } }));
     setNotice('');
@@ -146,9 +146,17 @@ export default function BroadcastCenter({ view, setView, prefill, onPrefillUsed 
                    source={form.source?.prefillOnly ? null : form.source}
                    prefill={form.source?.prefillOnly ? form.source : null}
                    onCancel={form.mode !== 'create' ? startNew : null}
-                   onDone={(a, text) => {
-                     setNotice(text); changed(); setFilter(a.status === 'scheduled' ? 'scheduled' : 'active'); go('alerts');
+                   onDone={async (a, text) => {
+                     const incidentId = form.source?.incidentId;
                      setForm((f) => ({ mode: 'create', source: null, key: f.key + 1 }));
+                     changed();
+                     if (incidentId && a.status === 'published') {
+                       // Advisory prepared from a community incident: link it, then return to the surveillance view.
+                       try { await api.communityLinkAdvisory(incidentId, a.id); } catch (e) { setErr(`Published, but linking to the incident failed: ${e.message}`); }
+                       go('overview');
+                       return;
+                     }
+                     setNotice(text); setFilter(a.status === 'scheduled' ? 'scheduled' : 'active'); go('alerts');
                    }} />
       )}
 

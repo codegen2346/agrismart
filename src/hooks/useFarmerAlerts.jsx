@@ -42,9 +42,11 @@ export function AlertsProvider({ user, children, pollMs = POLL_MS }) {
         seen.current = new Set(ids);
       } else {
         const fresh = feed.items.filter((i) => !seen.current.has(i.id));
-        fresh.forEach((i) => seen.current.add(i.id));
+        // Forget ids that left the feed (e.g. removed by a demo reset) so a re-used id counts as new.
+        seen.current = new Set(ids);
         if (fresh.length) setToast(fresh[0]);
       }
+      delivered.current = new Set([...delivered.current].filter((id) => ids.includes(id)));
       // Delivery receipt: this device fetched and displays these alerts.
       const undelivered = ids.filter((id) => !delivered.current.has(id));
       if (undelivered.length) {

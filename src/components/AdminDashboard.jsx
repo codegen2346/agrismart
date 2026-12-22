@@ -3,6 +3,8 @@ import { Users, AlertTriangle, TrendingUp, Cpu, Plus, MapPin, FilePlus, Send, Me
 import { speakText } from '../utils/speech';
 import BroadcastCenter from './broadcast/BroadcastCenter';
 import { useAuth } from '../context/AuthContext';
+import CommunitySurveillance from './community/CommunitySurveillance';
+import { toISTInput } from '../utils/alertTime';
 
 // Map surveillance crop labels to crop-catalogue ids used for alert targeting.
 const CROP_IDS = { Paddy: 'rice', 'Bt Cotton': 'cotton' };
@@ -105,6 +107,33 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
     { label: 'IoT sensor nodes', value: '48 online', icon: Cpu, tile: 'neutral', note: '99.4% uptime', badge: 'badge-success' }
   ];
 
+  // "Prepare Broadcast" on a verified community incident: the existing alert system, prefilled.
+  // The alert is created as a draft and opened at the confirm step; the officer can go back and edit,
+  // and must confirm before anything is published. Publishing links the advisory to the incident.
+  const prepareCommunityBroadcast = (incident) => {
+    setBroadcastPrefill({
+      autoCreate: true,
+      incidentId: incident.id,
+      nonce: Date.now(),
+      fields: {
+        title: 'Paddy Disease Advisory — Test',
+        category: 'crop_disease',
+        severity: 'warning',
+        description: `TEST ADVISORY: Multiple suspected ${incident.disease_label.replace(/\s*\(suspected\)/i, '')} observations have been submitted in the ${incident.district} demonstration region. Please inspect your crops and contact an agricultural officer if you notice unusual symptoms.`,
+        recommended_action: 'Inspect your paddy crop and contact an agricultural officer if you notice unusual symptoms. Do not apply any pesticide without officer advice.',
+        audience: 'filtered',
+        districts: [incident.district],
+        crops: [incident.crop],
+        source_name: 'Community disease surveillance (demo)',
+        expiresAt: toISTInput(new Date(Date.now() + 24 * 3600e3)),
+        requires_acknowledgement: true,
+        is_test: true,
+        publishMode: 'now',
+      },
+    });
+    setView('create');
+  };
+
   if (view !== 'overview') {
     return <BroadcastCenter view={view} setView={setView} prefill={broadcastPrefill} onPrefillUsed={clearPrefill} />;
   }
@@ -123,6 +152,8 @@ export default function AdminDashboard({ mandiPrices, setMandiPrices, currentLan
           </span>
         </div>
       </header>
+
+      <CommunitySurveillance onPrepareBroadcast={prepareCommunityBroadcast} canReset={Boolean(currentUser?.isDemo)} />
 
       {/* KPI row */}
       <div className="grid-4 keep-2">

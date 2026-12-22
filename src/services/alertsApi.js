@@ -53,3 +53,13 @@ export const uploadAttachment = (id, file) => {
 };
 export const officerFeedback = (status) => request(`/api/officer/feedback${status ? `?status=${status}` : ''}`);
 export const updateFeedback = (id, body) => request(`/api/officer/feedback/${id}`, { method: 'PATCH', body });
+
+// ---- Community disease early warning
+export const communitySamples = () => request('/api/farmer/community/demo-samples');
+export const communityAnalyze = (sampleId) => request('/api/farmer/community/analyze', { method: 'POST', body: { sample_id: sampleId } });
+export const communityReport = (sampleId, consent) => request('/api/farmer/community/reports', { method: 'POST', body: { sample_id: sampleId, consent } });
+export const communitySummary = () => request('/api/officer/community/summary', { timeoutMs: 8000 });
+export const communityIncidentReports = (id) => request(`/api/officer/community/incidents/${id}/reports`);
+export const communityIncidentAction = (id, action, note) => request(`/api/officer/community/incidents/${id}/action`, { method: 'POST', body: { action, note } });
+export const communityLinkAdvisory = (id, alertId) => request(`/api/officer/community/incidents/${id}/advisory`, { method: 'POST', body: { alert_id: alertId } });
+export const communityResetDemo = () => request('/api/officer/community/demo/reset', { method: 'POST', body: { confirm: true } });

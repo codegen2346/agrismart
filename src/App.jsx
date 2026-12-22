@@ -24,6 +24,7 @@ import { AlertsProvider } from './hooks/useFarmerAlerts';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { REGIONS, LIVE_MANDI_PRICES } from './data/agriData';
 import { geocode } from './services/weatherApi';
+import { communitySummary } from './services/alertsApi';
 
 function AppContent() {
   const [currentLang, setLang] = useState('en');
@@ -75,6 +76,20 @@ function AppContent() {
     }).catch(() => {});   // weather then falls back to the region's representative town
     return () => { cancelled = true; };
   }, [regKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Officer notification: community incidents awaiting review (database state, polled).
+  const [officerBadges, setOfficerBadges] = useState({});
+  const isOfficer = currentUser?.role === 'admin';
+  useEffect(() => {
+    if (!isOfficer) { setOfficerBadges({}); return undefined; }
+    let alive = true;
+    const tick = () => communitySummary()
+      .then((d) => alive && setOfficerBadges({ overview: d.cards.pending_reviews }))
+      .catch(() => {});
+    tick();
+    const t = setInterval(tick, 5000);
+    return () => { alive = false; clearInterval(t); };
+  }, [isOfficer, currentUser?.id]);
 
   // Session activity log (real, in-session events shown on the Dashboard)
   const [activities, setActivities] = useState([]);
@@ -140,7 +155,7 @@ function AppContent() {
     const goOfficer = (id) => { setOfficerView(id); window.scrollTo({ top: 0 }); };
     return (
       <div className="app-shell">
-        <OfficerNavigation activeView={officerView} setActiveView={goOfficer} />
+        <OfficerNavigation activeView={officerView} setActiveView={goOfficer} badges={officerBadges} />
 
         <div className="main-col">
           <Header
@@ -163,7 +178,7 @@ function AppContent() {
           </footer>
         </div>
 
-        <OfficerMobileNav activeView={officerView} setActiveView={goOfficer} />
+        <OfficerMobileNav activeView={officerView} setActiveView={goOfficer} badges={officerBadges} />
       </div>
     );
   }

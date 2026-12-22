@@ -15,7 +15,7 @@ const sectionOf = (id) => ALIAS[id] || id;
 export const findOfficerNavItem = (id) => OFFICER_NAV.find((i) => i.id === sectionOf(id));
 
 /** Desktop sidebar for the Extension Officer portal (same look as the farmer sidebar). */
-export default function OfficerNavigation({ activeView, setActiveView }) {
+export default function OfficerNavigation({ activeView, setActiveView, badges = {} }) {
   const current = sectionOf(activeView);
   return (
     <aside className="sidebar" aria-label="Officer portal">
@@ -35,6 +35,7 @@ export default function OfficerNavigation({ activeView, setActiveView }) {
             <button key={item.id} className={`nav-item ${active ? 'active' : ''}`} onClick={() => setActiveView(item.id)} aria-current={active ? 'page' : undefined}>
               <Icon size={18} strokeWidth={active ? 2.2 : 1.9} />
               <span>{item.label}</span>
+              {badges[item.id] ? <span className="nav-badge" data-testid={`nav-badge-${item.id}`} aria-label={`${badges[item.id]} pending review`}>{badges[item.id]}</span> : null}
             </button>
           );
         })}
@@ -52,7 +53,7 @@ export default function OfficerNavigation({ activeView, setActiveView }) {
 }
 
 /** Mobile bottom bar for officers: all four sections fit, so there is no "More" sheet. */
-export function OfficerMobileNav({ activeView, setActiveView }) {
+export function OfficerMobileNav({ activeView, setActiveView, badges = {} }) {
   const current = sectionOf(activeView);
   return (
     <nav className="bottom-nav" aria-label="Officer portal">
@@ -60,7 +61,7 @@ export function OfficerMobileNav({ activeView, setActiveView }) {
         const Icon = item.icon;
         return (
           <button key={item.id} className={current === item.id ? 'active' : ''} onClick={() => setActiveView(item.id)}>
-            <Icon size={21} />
+            <span className="bn-icon"><Icon size={21} />{badges[item.id] ? <span className="nav-badge dot">{badges[item.id]}</span> : null}</span>
             {item.short}
           </button>
         );

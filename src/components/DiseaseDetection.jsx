@@ -15,6 +15,7 @@ import { DISEASE_SAMPLES } from '../data/agriData';
 import { TRANSLATIONS } from '../utils/translations';
 import { speakText } from '../utils/speech';
 import { PageHeader, ListenButton } from './ui';
+import CommunityReportPanel from './community/CommunityReportPanel';
 
 export default function DiseaseDetection({ currentLang }) {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
@@ -232,6 +233,8 @@ export default function DiseaseDetection({ currentLang }) {
         description="Take a clear photo of one affected leaf in daylight. AgriSmart inspects colour patterns, identifies likely disease and suggests treatment."
         actions={<ListenButton onClick={handleListenDiagnosis} label={t.voice.listen} />}
       />
+
+      <CommunityReportPanel />
 
       <div className="split wide-left">
         {/* ---------------- Left: Upload & samples ---------------- */}
