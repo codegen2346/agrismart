@@ -117,6 +117,7 @@ These accounts are created automatically when `AGRISMART_ENV` is not `production
 | `farmer.b.test@agrismart.local` | Farmer B: Srikakulam (Palasa), cotton, English |
 | `farmer.c.test@agrismart.local` | Farmer C: Kakinada (Peddapuram), rice, English |
 | `farmer.d.test@agrismart.local` | Farmer D: Visakhapatnam (Bheemunipatnam), rice, English. Outside the test officer's districts, so it never receives that officer's alerts (control account) |
+| `farmer.e.test@agrismart.local` | Farmer E: Srikakulam (Narasannapeta), rice, Telugu. Created with the community disease demo (`COMMUNITY_DEMO_ENABLED`) and receives its advisory. Note: Srikakulam + rice alerts now reach Farmers A **and** E |
 
 The test officer's alerts default to **TEST MESSAGE**. The demo farms are not real farms, and no real users are contacted.
 
@@ -134,3 +135,9 @@ The test officer's alerts default to **TEST MESSAGE**. The demo farms are not re
 - **Attachments** are stored on the local disk (`UPLOAD_DIR`). Hosts with ephemeral disks lose them on redeploy, so use object storage for production.
 - **Simulated areas.** The officer portal's "Regional Overview" (sample outbreak table and farmer directory) and the header weather ticker still show simulated data, labelled as sample data. They were outside this feature's scope.
 - **Verified so far.** PostgreSQL was not exercised in tests (SQLite only). The migrations are written portably (Alembic and SQLAlchemy types).
+
+## Community disease early warning
+
+Farmers can share a crop-disease observation, with consent, from Disease Detection. Observations are grouped by district, crop and suspected disease. When the configured number of **distinct** farmers report the same thing, a potential incident is raised for officer review. The officer verifies it and prepares an advisory with this broadcast system.
+
+The demo uses a labelled fixture sample and a demonstration threshold. See [DEMO_GUIDE.md](../DEMO_GUIDE.md) for the jury walkthrough, the reset, and settings (`COMMUNITY_DEMO_ENABLED`, `COMMUNITY_DEMO_THRESHOLD`, `COMMUNITY_WINDOW_DAYS`).

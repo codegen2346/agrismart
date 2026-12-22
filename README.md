@@ -1,5 +1,7 @@
 # AgriSmart — AI-Powered Smart Agriculture and Intelligent Crop Advisory System
 
+> **Jury demo:** the community disease early-warning walkthrough is in [DEMO_GUIDE.md](DEMO_GUIDE.md).
+
 AgriSmart is a React + Vite advisory platform for Indian farmers: crop recommendation, disease scanner, weather, irrigation, fertilizer, mandi prices, schemes and IoT modules.
 
 This branch replaces the **Crop Recommendation** module with a hybrid, explainable system:
@@ -61,7 +63,7 @@ The backend creates the alert tables (Alembic) and the **local test accounts** o
 
 ```powershell
 .venv\Scripts\python -m backend.broadcast.manage migrate            # apply database migrations
-.venv\Scripts\python -m backend.broadcast.manage seed-demo          # test officer + Farmers A/B/C (development only)
+.venv\Scripts\python -m backend.broadcast.manage seed-demo          # test officer, Farmers A–E and the community demo (development only)
 .venv\Scripts\python -m backend.broadcast.manage list-users
 .venv\Scripts\python -m backend.broadcast.manage create-officer --email you@example.org --name "Name" --designation "AEO" --state "Andhra Pradesh" --districts "Srikakulam,Kakinada"
 .venv\Scripts\python -m backend.broadcast.manage verify-officer --email you@example.org
