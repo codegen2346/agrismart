@@ -86,15 +86,15 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   await officer.getByRole('group', { name: 'Target district' }).getByRole('button', { name: 'Srikakulam' }).click();
   await officer.getByRole('group', { name: 'Target crops' }).getByRole('button', { name: 'Rice (Paddy)' }).click();
   await expect(officer.getByTestId('live-audience')).toContainText('Rice (Paddy) farmers in Srikakulam');
-  await expect(officer.getByTestId('live-audience')).toContainText('1 farmer will receive this alert');
+  await expect(officer.getByTestId('live-audience')).toContainText('2 farmers will receive this alert');   // Farmers A and E
   await next(officer);                                                        // step 3: when
   await officer.getByLabel('Source name').fill('District Agriculture Office (test)');
   await officer.getByLabel('Ask farmers to confirm they have seen it').check();
   await expect(officer.getByLabel('Mark as TEST message (shown to farmers as a test)')).toBeChecked();
   await next(officer);                                                        // step 4: review & publish
-  await expect(officer.getByTestId('eligible-count')).toHaveText('1');
+  await expect(officer.getByTestId('eligible-count')).toHaveText('2');
   await officer.getByTestId('confirm-broadcast').click();
-  await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 1 farmer inbox');
+  await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 2 farmer inboxes');
 
   // 6: Farmer A gets it without refreshing.
   await expect.poll(() => badgeText(fa), { timeout: 30_000 }).toBe(a0 + 1);
@@ -130,7 +130,7 @@ test('officer publishes a targeted alert; only Farmer A receives it live; ack, f
   await row.locator('summary').click();
   await row.getByRole('menuitem', { name: 'Responses & analytics' }).click();
   const an = officer.getByTestId('alert-analytics');
-  await expect(an.getByTestId('funnel-Published inbox records')).toHaveText('1');
+  await expect(an.getByTestId('funnel-Published inbox records')).toHaveText('2');   // Farmers A and E
   await expect(an.getByTestId('funnel-Acknowledged')).toHaveText('1');
   await expect(an.getByTestId('funnel-Delivered to app')).toHaveText('1');
   await expect(officer.locator('li', { hasText: help })).toContainText('Test Farmer A');
@@ -226,12 +226,12 @@ test('overview "Broadcast alert" creates the alert in one tap; one confirm publi
   await expect(officer.getByTestId('form-notice')).toContainText(/Alert #\d+ created/);
   const alertId = Number((await officer.getByTestId('form-notice').innerText()).match(/#(\d+)/)[1]);
   const review = officer.getByTestId('broadcast-review');
-  await expect(review.getByTestId('eligible-count')).toHaveText('1');
+  await expect(review.getByTestId('eligible-count')).toHaveText('2');
   await expect(review).toContainText('Rice (Paddy) farmers in Srikakulam');
   const title = await review.locator('dd').first().innerText();
   expect(title).toBe('TEST: Rice Blast watch for Paddy');
   await officer.getByTestId('confirm-broadcast').click();
-  await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 1 farmer inbox');
+  await expect(officer.getByTestId('broadcast-notice')).toContainText('Published to 2 farmer inboxes');
 
   await expect.poll(() => badge(fa), { timeout: 30_000 }).toBe(a0 + 1);
   await fb.waitForTimeout(2000);
