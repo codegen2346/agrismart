@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 from .broadcast import service as alert_service
 from .broadcast.db import Database
 from .broadcast.events import AlertHub
+from .broadcast.community import farmer_community, officer_community
 from .broadcast.routes import auth_router, farmer_router, files_router, officer_router
 from .config import Settings, get_settings
 from .routes import crop, history, weather
@@ -75,6 +76,10 @@ def create_app(settings: Settings | None = None, weather_service: WeatherService
             from .broadcast.manage import seed_demo
             with app.state.db.session() as db:
                 seed_demo(db, password=None, quiet=True)
+        if settings.community_demo_enabled and settings.demo_seed_on_startup:
+            from .broadcast.community import seed_community_demo
+            with app.state.db.session() as db:
+                seed_community_demo(db)
         task = asyncio.create_task(alert_scheduler(app)) if settings.scheduler_interval_s > 0 else None
         yield
         if task:
@@ -140,6 +145,8 @@ def create_app(settings: Settings | None = None, weather_service: WeatherService
     app.include_router(officer_router)
     app.include_router(farmer_router)
     app.include_router(files_router)
+    app.include_router(farmer_community)
+    app.include_router(officer_community)
     return app
 
 

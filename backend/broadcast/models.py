@@ -186,3 +186,54 @@ class AlertFeedback(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     # One response per type per farmer is enforced in the service (observations may repeat).
     __table_args__ = (Index("ix_feedback_alert_type", "alert_id", "type"),)
+
+
+# ------------------------------------------------------------------ community disease early warning
+INCIDENT_STATUSES = ("review_required", "further_review", "verified", "advisory_published", "dismissed", "resolved")
+OPEN_INCIDENT_STATUSES = ("review_required", "further_review", "verified", "advisory_published")
+
+
+class CommunityReport(Base):
+    """One farmer's crop-disease observation shared (with consent) for officer monitoring.
+
+    ``group_key`` = state|district|crop|disease|demo-flag; one report per farmer per group, so a single
+    account can never inflate the count of independent reports.
+    """
+    __tablename__ = "community_reports"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    group_key: Mapped[str] = mapped_column(String(300), index=True, nullable=False)
+    state: Mapped[str] = mapped_column(String(80), nullable=False)
+    district: Mapped[str] = mapped_column(String(80), nullable=False)
+    crop: Mapped[str] = mapped_column(String(40), nullable=False)
+    suspected_disease: Mapped[str] = mapped_column(String(60), nullable=False)
+    disease_label: Mapped[str] = mapped_column(String(120), nullable=False)
+    source: Mapped[str] = mapped_column(String(32), nullable=False)          # demo_fixture
+    sample_id: Mapped[str | None] = mapped_column(String(60))
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    consent: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    review_status: Mapped[str] = mapped_column(String(16), default="pending", nullable=False)  # pending|verified|dismissed
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    __table_args__ = (UniqueConstraint("farmer_id", "group_key", name="uq_community_report_farmer_group"),)
+
+
+class CommunityIncident(Base):
+    """A potential incident raised automatically when a group reaches the threshold; officers review it."""
+    __tablename__ = "community_incidents"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    group_key: Mapped[str] = mapped_column(String(300), index=True, nullable=False)
+    state: Mapped[str] = mapped_column(String(80), nullable=False)
+    district: Mapped[str] = mapped_column(String(80), nullable=False)
+    crop: Mapped[str] = mapped_column(String(40), nullable=False)
+    suspected_disease: Mapped[str] = mapped_column(String(60), nullable=False)
+    disease_label: Mapped[str] = mapped_column(String(120), nullable=False)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    threshold: Mapped[int] = mapped_column(Integer, nullable=False)
+    report_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="review_required", index=True, nullable=False)
+    officer_note: Mapped[str | None] = mapped_column(Text)
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    alert_id: Mapped[int | None] = mapped_column(ForeignKey("broadcast_alerts.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

@@ -117,6 +117,10 @@ def main(argv=None):
             print("No accounts created.")
         else:
             print("Demo accounts are present. Set DEMO_ACCOUNT_PASSWORD before seeding to choose their password.")
+        if s.community_demo_enabled:
+            from .community import seed_community_demo
+            seed_community_demo(db)
+            print("Community disease demo: Test Farmer E and the four demonstration observations are present.")
     elif args.cmd == "list-users":
         for u in db.scalars(select(User).order_by(User.role, User.id)):
             extra = u.officer_profile.verification_status if u.officer_profile else ""

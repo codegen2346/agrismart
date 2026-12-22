@@ -48,6 +48,10 @@ class Settings:
     sse_heartbeat_s: float = field(default_factory=lambda: float(os.getenv("SSE_HEARTBEAT_SECONDS", "15")))
     login_rate_limit_per_minute: int = field(default_factory=lambda: int(os.getenv("LOGIN_RATE_LIMIT_PER_MINUTE", "10")))
     upload_dir: Path = field(default_factory=lambda: Path(os.getenv("UPLOAD_DIR", BACKEND_DIR / "data" / "uploads")))
+    # ---- community disease early warning (demonstration scenario; never in production)
+    community_demo_requested: bool = field(default_factory=lambda: _bool("COMMUNITY_DEMO_ENABLED", "true"))
+    community_threshold: int = field(default_factory=lambda: int(os.getenv("COMMUNITY_DEMO_THRESHOLD", "5")))
+    community_window_days: int = field(default_factory=lambda: int(os.getenv("COMMUNITY_WINDOW_DAYS", "14")))
 
     @property
     def is_production(self) -> bool:
@@ -57,6 +61,11 @@ class Settings:
     def demo_login_enabled(self) -> bool:
         """Password-less sign-in to seeded *test* accounts: never available in production."""
         return self.demo_login_requested and not self.is_production
+
+    @property
+    def community_demo_enabled(self) -> bool:
+        """Seeded Rice Blast demonstration scenario + its reset button: local demonstration only."""
+        return self.community_demo_requested and not self.is_production
 
 
 def get_settings() -> Settings:

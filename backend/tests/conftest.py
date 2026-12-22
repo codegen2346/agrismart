@@ -78,6 +78,7 @@ def make_settings(tmp_path: Path, model_dir: Path = MODEL_DIR, rate_limit: int =
     s.app_env = "development"
     s.demo_login_requested = True
     s.demo_seed_on_startup = True
+    s.community_demo_requested = False   # enabled explicitly in test_community.py
     return s
 
 
